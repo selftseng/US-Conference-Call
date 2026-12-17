@@ -1,69 +1,44 @@
 import datetime
 import json
 import os
-import subprocess
 import time
-import tkinter as tk
 from pathlib import Path
-from tkinter import messagebox
+import requests
 from deep_translator import GoogleTranslator
-from playwright.sync_api import sync_playwright
 
 OUTPUT_PATH = Path("data/earnings.json")
+API_KEY = os.getenv("ALPHAVANTAGE_API_KEY", "").strip()
 TICKERS = [
     t.strip().upper()
     for t in os.getenv("TARGET_TICKERS", "AAPL,NVDA,AVGO,MSFT,COST,TSLA").split(",")
     if t.strip()
 ]
+TARGET_QUARTER = os.getenv("TARGET_QUARTER", "").strip().upper()
 
 
-def prompt_credentials() -> tuple[str, str]:
-    """跳出本機視窗手動輸入 Seeking Alpha 帳號與密碼（不寫入硬碟）"""
-    creds = {"email": "", "password": ""}
+def get_candidate_quarters(max_back: int = 2) -> list[str]:
+    """依目前日期自動推算最近幾個可能已有逐字稿的日曆季度（例如 2026Q3、2026Q2）"""
+    if TARGET_QUARTER:
+        return [TARGET_QUARTER]
 
-    root = tk.Tk()
-    root.title("Seeking Alpha 登入")
-    root.geometry("360x210")
-    root.resizable(False, False)
-    root.attributes("-topmost", True)
+    now = datetime.datetime.now(datetime.timezone.utc)
+    year = now.year
+    current_q = (now.month - 1) // 3 + 1
 
-    tk.Label(root, text="請輸入 Seeking Alpha 帳號密碼（僅供本次登入）", font=("Microsoft JhengHei", 10)).pack(pady=(14, 8))
+    quarters = []
+    # 通常當季尚未結束或法說會尚未整理完，從上一季開始往前找
+    y, q = year, current_q - 1
+    if q == 0:
+        y -= 1
+        q = 4
 
-    frame = tk.Frame(root)
-    frame.pack(padx=24, fill="x")
-
-    tk.Label(frame, text="帳號 (Email)：", anchor="w").pack(fill="x")
-    email_entry = tk.Entry(frame)
-    email_entry.pack(fill="x", pady=(2, 8))
-    email_entry.focus_set()
-
-    tk.Label(frame, text="密碼 (Password)：", anchor="w").pack(fill="x")
-    password_entry = tk.Entry(frame, show="•")
-    password_entry.pack(fill="x", pady=(2, 10))
-
-    def on_submit(event=None):
-        email = email_entry.get().strip()
-        password = password_entry.get()
-        if not email or not password:
-            messagebox.showwarning("提醒", "請完整輸入帳號與密碼", parent=root)
-            return
-        creds["email"] = email
-        creds["password"] = password
-        root.destroy()
-
-    def on_cancel():
-        root.destroy()
-
-    btn_frame = tk.Frame(root)
-    btn_frame.pack(pady=4)
-    tk.Button(btn_frame, text="開始登入並抓取", width=15, command=on_submit).pack(side="left", padx=6)
-    tk.Button(btn_frame, text="取消", width=8, command=on_cancel).pack(side="left", padx=6)
-
-    root.bind("<Return>", on_submit)
-    root.protocol("WM_DELETE_WINDOW", on_cancel)
-    root.mainloop()
-
-    return creds["email"], creds["password"]
+    for _ in range(max_back):
+        quarters.append(f"{y}Q{q}")
+        q -= 1
+        if q == 0:
+            y -= 1
+            q = 4
+    return quarters
 
 
 def translate_free_zh_tw(english_text: str) -> str:
@@ -110,74 +85,69 @@ def translate_free_zh_tw(english_text: str) -> str:
     return "\n\n".join(translated_parts)
 
 
-def fetch_transcript_from_sa(page, ticker: str) -> dict | None:
-    """抓取最新一篇逐字稿並翻譯成繁體中文"""
+def fetch_transcript_av(ticker: str, quarter: str) -> tuple[dict | None, bool]:
+    """
+    透過 Alpha Vantage 抓取指定季度的法說會逐字稿。
+    回傳 (資料字典或 None, 是否觸發 API 限流)。
+    """
+    url = "https://www.alphavantage.co/query"
+    params = {
+        "function": "EARNINGS_CALL_TRANSCRIPT",
+        "symbol": ticker,
+        "quarter": quarter,
+        "apikey": API_KEY,
+    }
+
     try:
-        target_url = f"https://seekingalpha.com/symbol/{ticker}/earnings/transcripts"
-        page.goto(target_url, wait_until="domcontentloaded", timeout=45000)
-        page.wait_for_timeout(3500)
-
-        if "Access to this page has been denied" in page.content():
-            print(f"[跳過] {ticker} 觸發防爬蟲驗證，請確認瀏覽器畫面是否需要手動通過驗證")
-            return None
-
-        first_link = page.locator("a[data-test-id='post-list-item-title']").first
-        if first_link.count() == 0:
-            print(f"[跳過] {ticker} 找不到逐字稿連結")
-            return None
-
-        title = first_link.inner_text().strip()
-        href = first_link.get_attribute("href")
-        full_url = f"https://seekingalpha.com{href}" if href and href.startswith("/") else href
-
-        page.goto(full_url, wait_until="domcontentloaded", timeout=45000)
-        page.wait_for_timeout(3000)
-
-        paragraphs = page.locator("div[data-test-id='content-container'] p").all_inner_texts()
-        raw_text = "\n\n".join(p.strip() for p in paragraphs if p.strip())
-        if not raw_text:
-            print(f"[跳過] {ticker} 內文為空，可能尚未登入成功或需付費權限")
-            return None
-
-        print(f"[翻譯中] {ticker}：{title}（共 {len(raw_text)} 字元）")
-        zh_tw_text = translate_free_zh_tw(raw_text)
-
-        return {
-            "ticker": ticker,
-            "title": title,
-            "url": full_url,
-            "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "english_text": raw_text,
-            "zh_tw_text": zh_tw_text,
-        }
+        resp = requests.get(url, params=params, timeout=30)
+        resp.raise_for_status()
+        data = resp.json()
     except Exception as exc:
-        print(f"[錯誤] 抓取 {ticker} 失敗: {exc}")
-        return None
+        print(f"[錯誤] 呼叫 Alpha Vantage 失敗 ({ticker} {quarter}): {exc}")
+        return None, False
 
+    # 檢查是否觸發免費方案頻率或每日額度限制
+    if "Information" in data or "Note" in data:
+        msg = data.get("Information") or data.get("Note")
+        print(f"[限流] Alpha Vantage 回應訊息：{msg}")
+        return None, True
 
-def git_push_updates(file_path: Path) -> None:
-    """自動將更新後的 data/earnings.json 提交並推送到 GitHub"""
-    try:
-        subprocess.run(["git", "add", str(file_path)], check=True)
-        diff_check = subprocess.run(["git", "diff", "--cached", "--quiet"])
-        if diff_check.returncode == 0:
-            print("[Git] data/earnings.json 內容無變動，略過 commit 與 push。")
-            return
+    segments = data.get("transcript", [])
+    if not segments:
+        print(f"[略過] {ticker} {quarter} 尚無逐字稿資料")
+        return None, False
 
-        now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-        commit_msg = f"chore: update earnings transcripts ({now_str})"
-        subprocess.run(["git", "commit", "-m", commit_msg], check=True)
-        subprocess.run(["git", "push"], check=True)
-        print("[Git] 已成功推送更新至 GitHub！")
-    except subprocess.CalledProcessError as exc:
-        print(f"[Git 錯誤] 自動推送失敗（請確認本機已設定 Git 登入憑證）: {exc}")
+    formatted_lines = []
+    for seg in segments:
+        speaker = (seg.get("speaker") or "Speaker").strip()
+        role = (seg.get("title") or "").strip()
+        content = (seg.get("content") or "").strip()
+        if not content:
+            continue
+        header = f"{speaker} ({role}):" if role else f"{speaker}:"
+        formatted_lines.append(f"{header}\n{content}")
+
+    raw_text = "\n\n".join(formatted_lines)
+    if not raw_text:
+        return None, False
+
+    print(f"[翻譯中] {ticker} {quarter}（共 {len(raw_text)} 字元）")
+    zh_tw_text = translate_free_zh_tw(raw_text)
+
+    return {
+        "ticker": ticker,
+        "title": f"{ticker} {quarter} Earnings Call Transcript",
+        "url": f"https://www.alphavantage.co/query?function=EARNINGS_CALL_TRANSCRIPT&symbol={ticker}&quarter={quarter}",
+        "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "english_text": raw_text,
+        "zh_tw_text": zh_tw_text,
+    }, False
 
 
 def main():
-    email, password = prompt_credentials()
-    if not email or not password:
-        print("[取消] 未輸入帳號密碼，已結束程式。")
-        return
+    if not API_KEY:
+        print("[錯誤] 找不到環境變數 ALPHAVANTAGE_API_KEY，請確認 GitHub Secrets 設定。")
+        raise SystemExit(1)
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     existing = {}
@@ -188,43 +158,34 @@ def main():
             existing = {}
 
     results = existing.get("transcripts", {})
+    candidate_quarters = get_candidate_quarters(max_back=2)
+    print(f"[開始] 追蹤股票：{', '.join(TICKERS)}｜嘗試季度：{', '.join(candidate_quarters)}")
+
     updated_count = 0
+    for ticker in TICKERS:
+        found = False
+        for quarter in candidate_quarters:
+            item, rate_limited = fetch_transcript_av(ticker, quarter)
+            time.sleep(1.5)  # 免費方案建議每次請求間隔至少 1 秒以上
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
-        context = browser.new_context(viewport={"width": 1280, "height": 860})
-        page = context.new_page()
+            if rate_limited:
+                print("[中斷] 已達 Alpha Vantage API 頻率或每日上限，保留已抓到的資料。")
+                break
 
-        try:
-            page.goto("https://seekingalpha.com/login", wait_until="domcontentloaded", timeout=45000)
-            page.wait_for_timeout(2000)
+            if item:
+                results[ticker] = item
+                updated_count += 1
+                found = True
+                print(f"[成功] 已更新 {ticker} ({quarter})")
+                break
+        else:
+            if not found:
+                print(f"[略過] {ticker} 在 {candidate_quarters} 皆未取得逐字稿")
+            continue
 
-            try:
-                # 嘗試自動填入剛剛在彈窗輸入的帳號與密碼
-                page.fill("input[type='email'], input[name='email']", email, timeout=8000)
-                page.fill("input[type='password'], input[name='password']", password, timeout=8000)
-                page.click("button[type='submit']", timeout=8000)
-                print("[登入中] 已自動填入帳號密碼，請確認瀏覽器是否需要通過驗證...")
-            except Exception:
-                print("[提示] 找不到自動填入欄位，請直接在開啟的瀏覽器中完成登入。")
-            finally:
-                # 立即清除記憶體中的帳號密碼變數
-                email = ""
-                password = ""
-
-            input("確認已在瀏覽器成功登入 Seeking Alpha 後，請回到此終端機按下 Enter 開始抓取...")
-
-            for ticker in TICKERS:
-                print(f"\n[抓取中] 正在處理 {ticker} ...")
-                item = fetch_transcript_from_sa(page, ticker)
-                if item:
-                    results[ticker] = item
-                    updated_count += 1
-                    print(f"[成功] 已更新 {ticker}")
-        finally:
-            context.clear_cookies()
-            browser.close()
-            print("\n[安全] 已清除瀏覽器 Cookies 並關閉視窗。")
+        # 若剛剛因限流 break，外層也一併停止避免浪費請求
+        if rate_limited:
+            break
 
     payload = {
         "last_updated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -232,9 +193,6 @@ def main():
     }
     OUTPUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[完成] 已寫入 {OUTPUT_PATH}（本次更新 {updated_count} 檔）")
-
-    if updated_count > 0:
-        git_push_updates(OUTPUT_PATH)
 
 
 if __name__ == "__main__":
