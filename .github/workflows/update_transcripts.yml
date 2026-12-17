@@ -35,7 +35,7 @@ jobs:
       - name: Run update script
         env:
           ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
-          TARGET_TICKERS: "AAPL,NVDA,AVGO,MSFT,COST,TSLA"
+          TARGET_TICKERS: "AAPL,NVDA,AVGO,MSFT,COST,TSLA,GOOGL,AMZN,META,ORCL,CRWV,PLTR,CRWD,PANW,VRT"
           TARGET_QUARTER: ${{ github.event.inputs.target_quarter }}
         run: python scripts/update_transcripts.py
 
