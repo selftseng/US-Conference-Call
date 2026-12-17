@@ -52,17 +52,18 @@
           </p>
         </div>
 
-        <form id="tickerSearchForm" class="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
+        <!-- 手機與電腦皆維持同一列並排 -->
+        <form id="tickerSearchForm" class="flex flex-row items-center gap-2 w-full lg:w-auto">
           <input
             id="tickerInput"
             type="text"
-            placeholder="輸入美股代號（如 AAPL、NVDA）"
+            placeholder="輸入代號（如 AAPL、NVDA）"
             autocomplete="off"
-            class="min-h-[44px] w-full sm:w-64 px-3.5 rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 uppercase"
+            class="min-h-[44px] flex-1 min-w-0 sm:w-64 px-3.5 rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 uppercase"
           />
           <button
             type="submit"
-            class="min-h-[44px] px-5 rounded-lg bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-sm font-semibold transition cursor-pointer shrink-0"
+            class="min-h-[44px] px-4 sm:px-5 rounded-lg bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-sm font-semibold transition cursor-pointer shrink-0 whitespace-nowrap"
           >
             讀取逐字稿
           </button>
@@ -75,16 +76,16 @@
     <!-- 狀態提示橫幅 -->
     <div id="statusBanner" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
 
-    <!-- 已載入自動更新的股票快選列 -->
+    <!-- 已收錄的逐字稿快選列 -->
     <section id="availableTickersSection" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h2 class="text-sm font-bold text-slate-800">JSON 已收錄的逐字稿</h2>
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm font-bold text-slate-800">已收錄的逐字稿</h2>
         <button
           id="reloadJsonBtn"
           type="button"
-          class="min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
+          class="min-h-[36px] px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer shrink-0 whitespace-nowrap"
         >
-          重新整理 JSON
+          重新整理
         </button>
       </div>
       <div id="availableTickersList" class="flex flex-wrap gap-2">
@@ -95,17 +96,17 @@
     <!-- 雙欄電話會議時程表 -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-800">上一週已召開的電話會議</h2>
-          <span class="text-xs text-slate-500">點擊直接讀取</span>
+        <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-slate-800">過去一個月已召開的電話會議</h2>
+          <span class="text-xs text-emerald-700 font-medium shrink-0">已收錄</span>
         </div>
-        <div id="pastCallsList" class="divide-y divide-slate-100"></div>
+        <div id="pastCallsList" class="divide-y divide-slate-100 max-h-[380px] overflow-y-auto"></div>
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+        <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
           <h2 class="text-sm font-bold text-slate-800">未來一週即將召開的會議</h2>
-          <span id="upcomingSourceLabel" class="text-xs text-slate-500">Alpha Vantage 行事曆</span>
+          <span id="upcomingSourceLabel" class="text-xs text-slate-500 shrink-0">Alpha Vantage 行事曆</span>
         </div>
         <div id="upcomingCallsList" class="divide-y divide-slate-100 max-h-[380px] overflow-y-auto"></div>
       </div>
@@ -162,9 +163,9 @@
 
         <!-- 多組模板快速切換與可展開編輯區 -->
         <div class="space-y-2.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-medium text-slate-500 mr-1">Prompt 模板：</span>
-            <div id="promptTemplateButtons" class="flex flex-wrap gap-2"></div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <span class="text-xs font-medium text-slate-500 shrink-0">Prompt 模板：</span>
+            <div id="promptTemplateButtons" class="grid grid-cols-3 gap-2 w-full sm:w-auto sm:flex sm:flex-nowrap"></div>
           </div>
 
           <details id="promptEditorDetails" class="group rounded-xl border border-indigo-100 bg-indigo-50/50 overflow-hidden">
@@ -173,13 +174,13 @@
                 <svg class="w-4 h-4 text-indigo-600 transition-transform group-open:rotate-90 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                 </svg>
-                <span id="promptEditorTitle" class="text-xs sm:text-sm font-semibold text-indigo-900">編輯「重點摘要」Prompt（自動儲存）</span>
+                <span id="promptEditorTitle" class="text-xs sm:text-sm font-semibold text-indigo-900">編輯 Prompt（自動儲存）</span>
                 <span id="promptSaveStatus" class="text-[11px] px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">
                   預設模板
                 </span>
               </div>
-              <span class="text-xs text-indigo-600 font-medium group-open:hidden">展開編輯</span>
-              <span class="text-xs text-indigo-600 font-medium hidden group-open:inline">收合</span>
+              <span class="text-xs text-indigo-600 font-medium group-open:hidden shrink-0">展開編輯</span>
+              <span class="text-xs text-indigo-600 font-medium hidden group-open:inline shrink-0">收合</span>
             </summary>
 
             <div class="px-4 pb-4 pt-2 border-t border-indigo-100 space-y-2.5">
@@ -342,6 +343,13 @@
       }) + " (台灣時間)";
     }
 
+    function formatShortDate(isoString) {
+      if (!isoString) return "";
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return isoString.slice(0, 10);
+      return d.toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
+    }
+
     function showBanner(message, type = "info") {
       const el = document.getElementById("statusBanner");
       const styles = {
@@ -398,10 +406,10 @@
           <button
             type="button"
             data-template-key="${key}"
-            class="tpl-btn min-h-[36px] px-3.5 rounded-lg border text-xs font-semibold cursor-pointer transition inline-flex items-center gap-1.5 ${cls}"
+            class="tpl-btn min-h-[36px] px-2 sm:px-3.5 rounded-lg border text-xs font-semibold cursor-pointer transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${cls}"
           >
             <span>${tpl.label}</span>
-            ${isCustomized ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? "bg-amber-300" : "bg-emerald-500"}" title="已自訂內容"></span>` : ""}
+            ${isCustomized ? `<span class="w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? "bg-amber-300" : "bg-emerald-500"}" title="已自訂內容"></span>` : ""}
           </button>
         `;
       }).join("");
@@ -423,7 +431,7 @@
 
       textarea.value = text;
       countEl.textContent = `目前 ${text.length.toLocaleString()} 字元`;
-      titleEl.textContent = `編輯「${label}」Prompt（自動儲存）`;
+      titleEl.textContent = "編輯 Prompt（自動儲存）";
       if (!copyPromptResetTimer) {
         copyPromptLabel.textContent = `複製＋${label}`;
       }
@@ -448,7 +456,6 @@
             customTemplates = parsed;
           }
         } else {
-          // 相容遷移：若舊版有自訂過單一模板，帶入「重點摘要」
           const legacy = localStorage.getItem(LEGACY_PROMPT_STORAGE_KEY);
           if (legacy && legacy.trim() !== "") {
             customTemplates.summary = legacy;
@@ -539,26 +546,55 @@
 
     function renderSchedule() {
       const pastEl = document.getElementById("pastCallsList");
-      pastEl.innerHTML = PAST_CALLS.map((item) => {
-        const hasJson = Boolean(jsonTranscripts[item.ticker]);
-        return `
-          <button
-            type="button"
-            data-ticker="${item.ticker}"
-            class="past-call-btn w-full min-h-[56px] px-4 py-3 text-left hover:bg-slate-50 active:bg-slate-100 flex items-center justify-between gap-2 transition cursor-pointer"
-          >
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-slate-900">${item.ticker}</span>
-                <span class="text-xs text-slate-500">${item.quarter}</span>
-                ${hasJson ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-medium">已收錄</span>' : ""}
-              </div>
-              <p class="text-xs text-slate-500 mt-0.5">${item.company}</p>
+      const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+      const jsonEntries = Object.values(jsonTranscripts || {});
+
+      let pastItems = [];
+      if (jsonEntries.length > 0) {
+        pastItems = jsonEntries
+          .filter((item) => {
+            if (!item.fetched_at) return true;
+            const t = new Date(item.fetched_at).getTime();
+            return isNaN(t) || t >= thirtyDaysAgo;
+          })
+          .sort((a, b) => (b.fetched_at || "").localeCompare(a.fetched_at || ""))
+          .map((item) => ({
+            ticker: item.ticker,
+            title: item.title || `${item.ticker} Earnings Call`,
+            date: formatShortDate(item.fetched_at)
+          }));
+
+        if (pastItems.length === 0) {
+          pastItems = jsonEntries.map((item) => ({
+            ticker: item.ticker,
+            title: item.title || `${item.ticker} Earnings Call`,
+            date: formatShortDate(item.fetched_at)
+          }));
+        }
+      } else {
+        pastItems = PAST_CALLS.map((item) => ({
+          ticker: item.ticker,
+          title: `${item.company} ${item.quarter}`,
+          date: item.date
+        }));
+      }
+
+      pastEl.innerHTML = pastItems.map((item) => `
+        <button
+          type="button"
+          data-ticker="${escapeHtml(item.ticker)}"
+          class="past-call-btn w-full min-h-[56px] px-4 py-3 text-left hover:bg-slate-50 active:bg-slate-100 flex items-center justify-between gap-2 transition cursor-pointer"
+        >
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-900">${escapeHtml(item.ticker)}</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-medium shrink-0">已收錄</span>
             </div>
-            <span class="text-xs text-slate-400 shrink-0">${item.date}</span>
-          </button>
-        `;
-      }).join("");
+            <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(item.title)}</p>
+          </div>
+          <span class="text-xs text-slate-400 shrink-0">${escapeHtml(item.date)}</span>
+        </button>
+      `).join("");
 
       pastEl.querySelectorAll(".past-call-btn").forEach((btn) => {
         btn.addEventListener("click", () => selectTicker(btn.dataset.ticker));
@@ -568,7 +604,7 @@
       const upLabel = document.getElementById("upcomingSourceLabel");
 
       if (jsonUpcomingCalls.length > 0) {
-        upLabel.textContent = `JSON 自動更新（共 ${jsonUpcomingCalls.length} 檔）`;
+        upLabel.textContent = `自動更新（共 ${jsonUpcomingCalls.length} 檔）`;
         upEl.innerHTML = jsonUpcomingCalls.map((item) => `
           <div class="min-h-[56px] px-4 py-3 flex items-center justify-between gap-3">
             <div class="min-w-0">
@@ -606,7 +642,7 @@
       const container = document.getElementById("availableTickersList");
       const keys = Object.keys(jsonTranscripts).sort();
       if (keys.length === 0) {
-        container.innerHTML = '<span class="text-xs text-slate-500">目前 data/earnings.json 尚未收錄逐字稿，請至 GitHub Actions 執行更新排程。</span>';
+        container.innerHTML = '<span class="text-xs text-slate-500">目前尚未收錄逐字稿，請至 GitHub Actions 執行更新排程。</span>';
         return;
       }
       container.innerHTML = keys.map((ticker) => {
@@ -680,15 +716,15 @@
 
       if (jsonTranscripts[ticker]) {
         currentRecord = jsonTranscripts[ticker];
-        showBanner(`已從 data/earnings.json 載入 ${ticker} 英文原文逐字稿。`, "success");
+        showBanner(`已載入 ${ticker} 英文原文逐字稿。`, "success");
       } else {
         currentRecord = {
           ...FALLBACK_SAMPLE,
           ticker,
-          title: `尚未在 data/earnings.json 中找到 ${ticker} 的逐字稿`
+          title: `尚未在已收錄資料中找到 ${ticker} 的逐字稿`
         };
         showBanner(
-          `目前 data/earnings.json 尚未收錄 ${ticker}。請將 ${ticker} 加入 .github/workflows/update_transcripts.yml 的 TARGET_TICKERS 後重新執行排程。`,
+          `目前尚未收錄 ${ticker}。請將 ${ticker} 加入 .github/workflows/update_transcripts.yml 的 TARGET_TICKERS 後重新執行排程。`,
           "warn"
         );
       }
@@ -711,25 +747,25 @@
         updatedEl.textContent = `最後更新：${formatTaiwanTime(data.last_updated)}（逐字稿 ${count} 檔｜未來行事曆 ${jsonUpcomingCalls.length} 檔）`;
 
         if (count > 0 || jsonUpcomingCalls.length > 0) {
-          badge.textContent = "已連線 JSON 資料";
+          badge.textContent = "已連線資料";
           badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30";
           if (count > 0) {
             const firstKey = Object.keys(jsonTranscripts)[0];
             currentRecord = jsonTranscripts[firstKey];
           }
-          showBanner(`已載入 data/earnings.json，共取得 ${count} 檔逐字稿與 ${jsonUpcomingCalls.length} 檔未來一週財報會議。`, "success");
+          showBanner(`已載入最新資料，共取得 ${count} 檔逐字稿與 ${jsonUpcomingCalls.length} 檔未來一週財報會議。`, "success");
         } else {
-          badge.textContent = "JSON 目前為空";
+          badge.textContent = "目前無資料";
           badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30";
           currentRecord = FALLBACK_SAMPLE;
-          showBanner("已成功讀取 data/earnings.json，但目前尚無資料，先顯示版面預覽範例。", "info");
+          showBanner("已連線資料檔，但目前尚無內容，先顯示版面預覽範例。", "info");
         }
       } catch (err) {
         badge.textContent = "離線 / 預覽模式";
         badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-600/40 text-slate-200 border border-slate-500/40";
         updatedEl.textContent = "未能讀取 data/earnings.json（若在 GitHub Pages 上，請確認檔案路徑正確）";
         currentRecord = FALLBACK_SAMPLE;
-        showBanner("目前無法讀取 data/earnings.json，暫時顯示預覽範例。", "warn");
+        showBanner("目前無法讀取資料檔，暫時顯示預覽範例。", "warn");
       }
 
       renderSchedule();
