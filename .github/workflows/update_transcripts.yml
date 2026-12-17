@@ -29,6 +29,15 @@ jobs:
           pip install playwright deep-translator
           playwright install chromium
 
+      - name: Debug scripts/update_transcripts.py (lines 95-105)
+        run: |
+          echo "=== Current Commit ==="
+          git rev-parse --short HEAD
+          echo "=== Total Lines ==="
+          wc -l scripts/update_transcripts.py
+          echo "=== Lines 95-105 ==="
+          nl -ba scripts/update_transcripts.py | sed -n '95,105p'
+
       - name: Run update script
         env:
           SA_EMAIL: ${{ secrets.SA_EMAIL }}
