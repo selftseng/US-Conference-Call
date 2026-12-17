@@ -66,7 +66,7 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- 安全性 / 狀態提示橫幅 -->
+    <!-- 狀態提示橫幅 -->
     <div id="statusBanner" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
 
     <!-- 已載入自動更新的股票快選列 -->
@@ -99,9 +99,9 @@
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
           <h2 class="text-sm font-bold text-slate-800">未來一週即將召開的會議</h2>
-          <span class="text-xs text-slate-500">美東 / 台灣時間</span>
+          <span id="upcomingSourceLabel" class="text-xs text-slate-500">Alpha Vantage 行事曆</span>
         </div>
-        <div id="upcomingCallsList" class="divide-y divide-slate-100"></div>
+        <div id="upcomingCallsList" class="divide-y divide-slate-100 max-h-[380px] overflow-y-auto"></div>
       </div>
     </section>
 
@@ -121,7 +121,7 @@
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-1">
               <span id="transcriptFetchedAt"></span>
               <a id="transcriptSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-sky-600 hover:underline font-medium">
-                開啟 Seeking Alpha 原文連結 ↗
+                開啟資料來源連結 ↗
               </a>
             </div>
           </div>
@@ -211,6 +211,7 @@
     };
 
     let jsonTranscripts = {};
+    let jsonUpcomingCalls = [];
     let currentRecord = FALLBACK_SAMPLE;
     let currentMode = window.innerWidth >= 1024 ? "split" : "zh";
 
@@ -277,18 +278,41 @@
       });
 
       const upEl = document.getElementById("upcomingCallsList");
-      upEl.innerHTML = UPCOMING_CALLS.map((item) => `
-        <div class="min-h-[56px] px-4 py-3 flex items-center justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-slate-900">${item.ticker}</span>
-              <span class="text-xs text-slate-500">${item.quarter}</span>
+      const upLabel = document.getElementById("upcomingSourceLabel");
+
+      if (jsonUpcomingCalls.length > 0) {
+        upLabel.textContent = `JSON 自動更新（共 ${jsonUpcomingCalls.length} 檔）`;
+        upEl.innerHTML = jsonUpcomingCalls.map((item) => `
+          <div class="min-h-[56px] px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-slate-900">${escapeHtml(item.ticker)}</span>
+                ${item.is_watched ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 text-[11px] font-medium">自選追蹤</span>' : ""}
+                ${item.estimate_eps ? `<span class="text-xs text-slate-500">預估 EPS：${escapeHtml(item.estimate_eps)} ${escapeHtml(item.currency || "USD")}</span>` : ""}
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(item.company)}</p>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">${item.company}</p>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-medium text-slate-700">${escapeHtml(item.report_date)}</div>
+              ${item.fiscal_date_ending ? `<div class="text-[11px] text-slate-400">財季截止 ${escapeHtml(item.fiscal_date_ending)}</div>` : ""}
+            </div>
           </div>
-          <span class="text-xs text-slate-500 text-right shrink-0">${item.time}</span>
-        </div>
-      `).join("");
+        `).join("");
+      } else {
+        upLabel.textContent = "美東 / 台灣時間（預設範例）";
+        upEl.innerHTML = UPCOMING_CALLS.map((item) => `
+          <div class="min-h-[56px] px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900">${item.ticker}</span>
+                <span class="text-xs text-slate-500">${item.quarter}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${item.company}</p>
+            </div>
+            <span class="text-xs text-slate-500 text-right shrink-0">${item.time}</span>
+          </div>
+        `).join("");
+      }
     }
 
     function renderAvailableTickers() {
@@ -433,16 +457,19 @@
         const data = await res.json();
 
         jsonTranscripts = data.transcripts || {};
+        jsonUpcomingCalls = Array.isArray(data.upcoming_calls) ? data.upcoming_calls : [];
         const count = Object.keys(jsonTranscripts).length;
 
-        updatedEl.textContent = `最後更新：${formatTaiwanTime(data.last_updated)}（共 ${count} 檔）`;
+        updatedEl.textContent = `最後更新：${formatTaiwanTime(data.last_updated)}（逐字稿 ${count} 檔｜未來行事曆 ${jsonUpcomingCalls.length} 檔）`;
 
-        if (count > 0) {
+        if (count > 0 || jsonUpcomingCalls.length > 0) {
           badge.textContent = "已連線 JSON 資料";
           badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30";
-          const firstKey = Object.keys(jsonTranscripts)[0];
-          currentRecord = jsonTranscripts[firstKey];
-          showBanner(`已優先載入 data/earnings.json，共取得 ${count} 檔美股逐字稿。`, "success");
+          if (count > 0) {
+            const firstKey = Object.keys(jsonTranscripts)[0];
+            currentRecord = jsonTranscripts[firstKey];
+          }
+          showBanner(`已優先載入 data/earnings.json，共取得 ${count} 檔逐字稿與 ${jsonUpcomingCalls.length} 檔未來一週財報會議。`, "success");
         } else {
           badge.textContent = "JSON 目前為空";
           badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30";
