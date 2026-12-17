@@ -4,8 +4,13 @@ on:
   schedule:
     # 每天 UTC 22:00（台灣時間隔日早上 06:00）自動執行
     - cron: '0 22 * * *'
-  # 允許隨時在 GitHub Actions 頁面手動點擊執行
+  # 允許在電腦或手機 GitHub App 手動觸發，並可選填指定季度
   workflow_dispatch:
+    inputs:
+      target_quarter:
+        description: '指定季度（留空則自動抓取最近季度，例如 2026Q3）'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -26,23 +31,13 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install playwright deep-translator
-          playwright install chromium
-
-      - name: Debug scripts/update_transcripts.py (lines 95-105)
-        run: |
-          echo "=== Current Commit ==="
-          git rev-parse --short HEAD
-          echo "=== Total Lines ==="
-          wc -l scripts/update_transcripts.py
-          echo "=== Lines 95-105 ==="
-          nl -ba scripts/update_transcripts.py | sed -n '95,105p'
+          pip install requests deep-translator
 
       - name: Run update script
         env:
-          SA_EMAIL: ${{ secrets.SA_EMAIL }}
-          SA_PASSWORD: ${{ secrets.SA_PASSWORD }}
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
           TARGET_TICKERS: "AAPL,NVDA,AVGO,MSFT,COST,TSLA"
+          TARGET_QUARTER: ${{ github.event.inputs.target_quarter }}
         run: python scripts/update_transcripts.py
 
       - name: Commit and push updated JSON
