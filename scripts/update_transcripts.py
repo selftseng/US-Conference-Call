@@ -98,4 +98,62 @@ def fetch_transcript_from_sa(page, ticker: str) -> dict | None:
             "url": full_url,
             "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "english_text": raw_text,
-            "zh_tw_text
+            "zh_tw_text": zh_tw_text,
+        }
+    except Exception as exc:
+        print(f"[錯誤] 抓取 {ticker} 失敗: {exc}")
+        return None
+
+
+def main():
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    existing = {}
+    if OUTPUT_PATH.exists():
+        try:
+            existing = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            existing = {}
+
+    results = existing.get("transcripts", {})
+
+    if SA_EMAIL and SA_PASSWORD:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(
+                user_agent=(
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+                )
+            )
+            page = context.new_page()
+
+            try:
+                # 登入僅在記憶體中執行，不寫入硬碟或 log
+                page.goto("https://seekingalpha.com/login", wait_until="domcontentloaded", timeout=30000)
+                page.fill("input[type='email']", SA_EMAIL)
+                page.fill("input[type='password']", SA_PASSWORD)
+                page.click("button[type='submit']")
+                page.wait_for_timeout(5000)
+
+                for ticker in TICKERS:
+                    item = fetch_transcript_from_sa(page, ticker)
+                    if item:
+                        results[ticker] = item
+                        print(f"[成功] 已更新 {ticker}")
+            finally:
+                # 清除 Cookies 並關閉瀏覽器（等同登出並消除紀錄）
+                context.clear_cookies()
+                browser.close()
+    else:
+        print("[提示] 未設定 SA_EMAIL / SA_PASSWORD，跳過登入抓取步驟。")
+
+    payload = {
+        "last_updated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "transcripts": results,
+    }
+    OUTPUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[完成] 已寫入 {OUTPUT_PATH}")
+
+
+if __name__ == "__main__":
+    main()
