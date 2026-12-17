@@ -112,8 +112,32 @@ def fetch_upcoming_calendar_av(days_ahead: int = 7, max_items: int = 30) -> tupl
     return selected, False
 
 
+def _translate_chunk_googleapis(chunk: str) -> str:
+    """呼叫 Google Translate 輕量端點作為主線路"""
+    url = "https://translate.googleapis.com/translate_a/single"
+    params = {
+        "client": "gtx",
+        "sl": "en",
+        "tl": "zh-TW",
+        "dt": "t",
+        "q": chunk,
+    }
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+        )
+    }
+    resp = requests.get(url, params=params, headers=headers, timeout=20)
+    resp.raise_for_status()
+    data = resp.json()
+    if not data or not isinstance(data[0], list):
+        raise ValueError("翻譯回傳格式異常")
+    return "".join(part[0] for part in data[0] if part and part[0])
+
+
 def translate_free_zh_tw(english_text: str) -> str:
-    """免金鑰呼叫 Google 翻譯（自動依段落切分，避免超過單次字數上限）"""
+    """免金鑰翻譯：主線路 googleapis 輕量端點 + 指數退避重試，失敗時切回 GoogleTranslator"""
     if not english_text.strip():
         return ""
 
@@ -126,14 +150,14 @@ def translate_free_zh_tw(english_text: str) -> str:
         if not para:
             continue
 
-        while len(para) > 4000:
+        while len(para) > 3500:
             if current:
                 chunks.append(current)
                 current = ""
-            chunks.append(para[:4000])
-            para = para[4000:]
+            chunks.append(para[:3500])
+            para = para[3500:]
 
-        if len(current) + len(para) + 2 <= 4000:
+        if len(current) + len(para) + 2 <= 3500:
             current = f"{current}\n\n{para}".strip()
         else:
             if current:
@@ -144,14 +168,35 @@ def translate_free_zh_tw(english_text: str) -> str:
         chunks.append(current)
 
     translated_parts = []
+    max_retries = 3
+
     for idx, chunk in enumerate(chunks, start=1):
-        try:
-            result = translator.translate(chunk)
-            translated_parts.append(result if result else chunk)
-            time.sleep(0.5)
-        except Exception as exc:
-            print(f"[警告] 第 {idx}/{len(chunks)} 段翻譯失敗，保留原文: {exc}")
-            translated_parts.append(chunk)
+        success = False
+
+        # 主線路：translate.googleapis.com（含指數退避重試：2s -> 4s -> 8s）
+        for attempt in range(max_retries):
+            try:
+                result = _translate_chunk_googleapis(chunk)
+                if result:
+                    translated_parts.append(result)
+                    success = True
+                    time.sleep(1.5)
+                    break
+            except Exception as exc:
+                wait_sec = 2 ** (attempt + 1)
+                print(f"[重試 {attempt + 1}/{max_retries}] 第 {idx}/{len(chunks)} 段主線路失敗（{wait_sec}s 後重試）: {exc}")
+                time.sleep(wait_sec)
+
+        # 備援線路：切回 deep-translator 的 GoogleTranslator
+        if not success:
+            try:
+                result = translator.translate(chunk)
+                translated_parts.append(result if result else chunk)
+                print(f"[備援成功] 第 {idx}/{len(chunks)} 段改由 GoogleTranslator 完成")
+                time.sleep(2.0)
+            except Exception as exc:
+                print(f"[警告] 第 {idx}/{len(chunks)} 段雙端點皆失敗，保留原文: {exc}")
+                translated_parts.append(chunk)
 
     return "\n\n".join(translated_parts)
 
