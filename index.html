@@ -33,7 +33,6 @@
     details > summary::-webkit-details-marker {
       display: none;
     }
-    /* 隱藏橫向點選 BAR 的捲軸，保留滑動操作 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -60,7 +59,6 @@
           </p>
         </div>
 
-        <!-- 手機與電腦皆維持同一列並排 -->
         <form id="tickerSearchForm" class="flex flex-row items-center gap-2 w-full lg:w-auto">
           <input
             id="tickerInput"
@@ -81,10 +79,13 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
-    <!-- 已收錄的逐字稿點選 BAR -->
+    <!-- 固定下載追蹤名單（與過去兩週自動更新分開） -->
     <section id="availableTickersSection" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
       <div class="flex items-center justify-between gap-2 mb-3">
-        <h2 class="text-sm font-bold text-slate-800">已收錄的逐字稿</h2>
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <h2 class="text-sm font-bold text-slate-800">已收錄的逐字稿</h2>
+          <span id="watchlistCountLabel" class="text-xs text-slate-500"></span>
+        </div>
         <button
           id="reloadJsonBtn"
           type="button"
@@ -103,28 +104,27 @@
       </div>
     </section>
 
-    <!-- 雙欄電話會議時程表 -->
+    <!-- 雙欄自動更新電話會議時程表 -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-slate-800">過去一個月已召開會議</h2>
-          <span class="text-xs text-emerald-700 font-medium shrink-0">已收錄</span>
+          <h2 class="text-sm font-bold text-slate-800">過去兩週已召開的電話會議</h2>
+          <span id="pastSourceLabel" class="text-xs text-slate-500 shrink-0">自動歸檔</span>
         </div>
-        <div id="pastCallsList" class="divide-y divide-slate-100 max-h-[380px] overflow-y-auto"></div>
+        <div id="pastCallsList" class="divide-y divide-slate-100 max-h-[360px] overflow-y-auto"></div>
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-slate-800">未來一週將召開會議 </h2>
+          <h2 class="text-sm font-bold text-slate-800">未來一週即將召開的會議</h2>
           <span id="upcomingSourceLabel" class="text-xs text-slate-500 shrink-0">Alpha Vantage 行事曆</span>
         </div>
-        <div id="upcomingCallsList" class="divide-y divide-slate-100 max-h-[380px] overflow-y-auto"></div>
+        <div id="upcomingCallsList" class="divide-y divide-slate-100 max-h-[360px] overflow-y-auto"></div>
       </div>
     </section>
 
     <!-- 英文原文閱讀區 -->
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <!-- 工具列 -->
       <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3.5">
         <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
           <div>
@@ -144,7 +144,6 @@
             </div>
           </div>
 
-          <!-- 雙複製按鈕區 -->
           <div class="flex flex-col sm:flex-row gap-2 shrink-0 w-full lg:w-auto">
             <button
               id="copyEnBtn"
@@ -171,7 +170,6 @@
           </div>
         </div>
 
-        <!-- 多組模板快速切換與緊湊型可展開編輯區 -->
         <div class="space-y-2">
           <div class="flex flex-col sm:flex-row sm:items-center gap-2">
             <span class="text-xs font-medium text-slate-500 shrink-0">Prompt 模板：</span>
@@ -184,7 +182,7 @@
                 <svg class="w-3.5 h-3.5 text-indigo-600 transition-transform group-open:rotate-90 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                 </svg>
-                <span id="promptEditorTitle" class="text-xs font-semibold text-indigo-900 truncate">自行編輯 Prompt）</span>
+                <span id="promptEditorTitle" class="text-xs font-semibold text-indigo-900 truncate">編輯 Prompt</span>
                 <span id="promptSaveStatus" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200 shrink-0">
                   預設模板
                 </span>
@@ -217,7 +215,6 @@
           </details>
         </div>
 
-        <!-- 關鍵字搜尋列 -->
         <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
           <input
             id="highlightInput"
@@ -230,7 +227,6 @@
         </div>
       </div>
 
-      <!-- 原文內容 -->
       <div class="p-4 sm:p-6 bg-slate-50/40">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -248,18 +244,10 @@
     const PROMPT_TEMPLATES_STORAGE_KEY = "us_earnings_prompt_templates_v2";
     const ACTIVE_TEMPLATE_STORAGE_KEY = "us_earnings_active_template_v2";
 
-    const PAST_CALLS = [
-      { ticker: "AVGO", company: "Broadcom Inc.", quarter: "Q4 FY2026", date: "2026-12-10" },
-      { ticker: "COST", company: "Costco Wholesale", quarter: "Q1 FY2027", date: "2026-12-10" },
-      { ticker: "ORCL", company: "Oracle Corp.", quarter: "Q2 FY2027", date: "2026-12-09" },
-      { ticker: "ADBE", company: "Adobe Inc.", quarter: "Q4 FY2026", date: "2026-12-11" }
-    ];
-
-    const UPCOMING_CALLS = [
-      { ticker: "MU", company: "Micron Technology", quarter: "Q1 FY2027", time: "2026-12-18 16:30 ET（台灣 12/19 05:30）" },
-      { ticker: "NKE", company: "Nike Inc.", quarter: "Q2 FY2027", time: "2026-12-19 16:15 ET（台灣 12/20 05:15）" },
-      { ticker: "FDX", company: "FedEx Corp.", quarter: "Q2 FY2027", time: "2026-12-19 17:00 ET（台灣 12/20 06:00）" },
-      { ticker: "ACN", company: "Accenture plc", quarter: "Q1 FY2027", time: "2026-12-18 08:00 ET（台灣 12/18 21:00）" }
+    const DEFAULT_WATCHLIST_TICKERS = [
+      "AAPL", "NVDA", "AVGO", "MSFT", "COST",
+      "TSLA", "GOOGL", "AMZN", "META", "ORCL",
+      "CRWV", "PLTR", "CRWD", "PANW", "VRT"
     ];
 
     const FALLBACK_SAMPLE = {
@@ -323,7 +311,9 @@
 
     let customTemplates = {};
     let activeTemplateKey = "summary";
+    let watchlistTickers = [...DEFAULT_WATCHLIST_TICKERS];
     let jsonTranscripts = {};
+    let jsonPastCalls = [];
     let jsonUpcomingCalls = [];
     let currentRecord = FALLBACK_SAMPLE;
     let copyResetTimer = null;
@@ -351,13 +341,6 @@
         minute: "2-digit",
         hour12: false
       }) + " (台灣時間)";
-    }
-
-    function formatShortDate(isoString) {
-      if (!isoString) return "";
-      const d = new Date(isoString);
-      if (isNaN(d.getTime())) return isoString.slice(0, 10);
-      return d.toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
     }
 
     function getActiveTemplateLabel() {
@@ -542,59 +525,41 @@
 
     function renderSchedule() {
       const pastEl = document.getElementById("pastCallsList");
-      const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
-      const jsonEntries = Object.values(jsonTranscripts || {});
+      const pastLabel = document.getElementById("pastSourceLabel");
 
-      let pastItems = [];
-      if (jsonEntries.length > 0) {
-        pastItems = jsonEntries
-          .filter((item) => {
-            if (!item.fetched_at) return true;
-            const t = new Date(item.fetched_at).getTime();
-            return isNaN(t) || t >= thirtyDaysAgo;
-          })
-          .sort((a, b) => (b.fetched_at || "").localeCompare(a.fetched_at || ""))
-          .map((item) => ({
-            ticker: item.ticker,
-            title: item.title || `${item.ticker} Earnings Call`,
-            date: formatShortDate(item.fetched_at)
-          }));
+      if (jsonPastCalls.length > 0) {
+        pastLabel.textContent = `自動歸檔（共 ${jsonPastCalls.length} 檔）`;
+        pastEl.innerHTML = jsonPastCalls.map((item) => {
+          const hasTranscript = Boolean(jsonTranscripts[item.ticker]);
+          return `
+            <button
+              type="button"
+              data-ticker="${escapeHtml(item.ticker)}"
+              class="past-call-btn w-full min-h-[56px] px-4 py-3 text-left hover:bg-slate-50 active:bg-slate-100 flex items-center justify-between gap-3 transition cursor-pointer"
+            >
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-slate-900">${escapeHtml(item.ticker)}</span>
+                  ${item.is_watched ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 text-[11px] font-medium">固定名單</span>' : ""}
+                  ${hasTranscript ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-medium">已收錄</span>' : ""}
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(item.company)}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-medium text-slate-700">${escapeHtml(item.report_date)}</div>
+                ${item.fiscal_date_ending ? `<div class="text-[11px] text-slate-400">財季截止 ${escapeHtml(item.fiscal_date_ending)}</div>` : ""}
+              </div>
+            </button>
+          `;
+        }).join("");
 
-        if (pastItems.length === 0) {
-          pastItems = jsonEntries.map((item) => ({
-            ticker: item.ticker,
-            title: item.title || `${item.ticker} Earnings Call`,
-            date: formatShortDate(item.fetched_at)
-          }));
-        }
+        pastEl.querySelectorAll(".past-call-btn").forEach((btn) => {
+          btn.addEventListener("click", () => selectTicker(btn.dataset.ticker));
+        });
       } else {
-        pastItems = PAST_CALLS.map((item) => ({
-          ticker: item.ticker,
-          title: `${item.company} ${item.quarter}`,
-          date: item.date
-        }));
+        pastLabel.textContent = "等待排程累積";
+        pastEl.innerHTML = '<div class="px-4 py-6 text-xs text-slate-500 text-center">尚無過去兩週由行事曆自動歸檔的會議（排程每日執行後，過期會議會自動移入此區，與上方 15 檔固定名單分開）。</div>';
       }
-
-      pastEl.innerHTML = pastItems.map((item) => `
-        <button
-          type="button"
-          data-ticker="${escapeHtml(item.ticker)}"
-          class="past-call-btn w-full min-h-[56px] px-4 py-3 text-left hover:bg-slate-50 active:bg-slate-100 flex items-center justify-between gap-2 transition cursor-pointer"
-        >
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-slate-900">${escapeHtml(item.ticker)}</span>
-              <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-medium shrink-0">已收錄</span>
-            </div>
-            <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(item.title)}</p>
-          </div>
-          <span class="text-xs text-slate-400 shrink-0">${escapeHtml(item.date)}</span>
-        </button>
-      `).join("");
-
-      pastEl.querySelectorAll(".past-call-btn").forEach((btn) => {
-        btn.addEventListener("click", () => selectTicker(btn.dataset.ticker));
-      });
 
       const upEl = document.getElementById("upcomingCallsList");
       const upLabel = document.getElementById("upcomingSourceLabel");
@@ -606,7 +571,7 @@
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold text-slate-900">${escapeHtml(item.ticker)}</span>
-                ${item.is_watched ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 text-[11px] font-medium">自選追蹤</span>' : ""}
+                ${item.is_watched ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 text-[11px] font-medium">固定名單</span>' : ""}
                 ${item.estimate_eps ? `<span class="text-xs text-slate-500">預估 EPS：${escapeHtml(item.estimate_eps)} ${escapeHtml(item.currency || "USD")}</span>` : ""}
               </div>
               <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(item.company)}</p>
@@ -618,43 +583,44 @@
           </div>
         `).join("");
       } else {
-        upLabel.textContent = "美東 / 台灣時間（預設範例）";
-        upEl.innerHTML = UPCOMING_CALLS.map((item) => `
-          <div class="min-h-[56px] px-4 py-3 flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-slate-900">${item.ticker}</span>
-                <span class="text-xs text-slate-500">${item.quarter}</span>
-              </div>
-              <p class="text-xs text-slate-500 mt-0.5">${item.company}</p>
-            </div>
-            <span class="text-xs text-slate-500 text-right shrink-0">${item.time}</span>
-          </div>
-        `).join("");
+        upLabel.textContent = "尚無資料";
+        upEl.innerHTML = '<div class="px-4 py-6 text-xs text-slate-500 text-center">目前尚未取得未來一週的財報會議行事曆。</div>';
       }
     }
 
     function renderAvailableTickers() {
       const container = document.getElementById("availableTickersList");
-      const keys = Object.keys(jsonTranscripts).sort();
-      if (keys.length === 0) {
-        container.innerHTML = '<span class="px-3 py-2 text-xs text-slate-500">目前尚未收錄逐字稿，請至 GitHub Actions 執行更新排程。</span>';
-        return;
-      }
+      const countLabel = document.getElementById("watchlistCountLabel");
 
-      container.innerHTML = keys.map((ticker) => {
+      // 合併固定 15 檔名單與其他已抓取的逐字稿，固定名單維持指定順序
+      const extraTickers = Object.keys(jsonTranscripts)
+        .filter((t) => !watchlistTickers.includes(t))
+        .sort();
+      const ordered = [...watchlistTickers, ...extraTickers];
+      const downloadedCount = ordered.filter((t) => Boolean(jsonTranscripts[t])).length;
+
+      countLabel.textContent = `已下載 ${downloadedCount} / ${ordered.length} 檔`;
+
+      container.innerHTML = ordered.map((ticker) => {
         const isActive = currentRecord && currentRecord.ticker === ticker;
-        const cls = isActive
-          ? "bg-slate-900 text-white shadow-sm"
-          : "bg-transparent text-slate-700 hover:bg-white/80 hover:text-slate-900";
+        const hasData = Boolean(jsonTranscripts[ticker]);
+        let cls = "";
+        if (isActive) {
+          cls = "bg-slate-900 text-white shadow-sm";
+        } else if (hasData) {
+          cls = "bg-white text-slate-800 border border-slate-200 hover:bg-slate-50";
+        } else {
+          cls = "bg-transparent text-slate-400 border border-dashed border-slate-300 hover:bg-white/70 hover:text-slate-700";
+        }
         return `
           <button
             type="button"
             data-ticker="${ticker}"
             aria-pressed="${isActive ? "true" : "false"}"
-            class="quick-ticker-btn min-h-[38px] px-4 rounded-lg text-xs font-bold cursor-pointer transition whitespace-nowrap shrink-0 ${cls}"
+            class="quick-ticker-btn min-h-[38px] px-3.5 rounded-lg text-xs font-bold cursor-pointer transition whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${cls}"
           >
-            ${ticker}
+            <span>${ticker}</span>
+            ${hasData && !isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" title="已收錄逐字稿"></span>' : ""}
           </button>
         `;
       }).join("");
@@ -688,7 +654,7 @@
       const enRaw = currentRecord.english_text || "（無英文原文資料）";
 
       document.getElementById("currentTickerBadge").textContent = currentRecord.ticker || "-";
-      document.getElementById("currentSourceType").textContent = isJson ? "data/earnings.json 即時資料" : "預覽範例";
+      document.getElementById("currentSourceType").textContent = isJson ? "data/earnings.json 即時資料" : "尚未收錄";
       document.getElementById("charCountBadge").textContent = currentRecord.english_text
         ? `約 ${currentRecord.english_text.length.toLocaleString()} 字元`
         : "";
@@ -721,9 +687,11 @@
         currentRecord = jsonTranscripts[ticker];
       } else {
         currentRecord = {
-          ...FALLBACK_SAMPLE,
           ticker,
-          title: `尚未在已收錄資料中找到 ${ticker} 的逐字稿`
+          title: `尚未下載 ${ticker} 的逐字稿`,
+          url: "",
+          fetched_at: null,
+          english_text: `目前 data/earnings.json 尚未包含 ${ticker} 的逐字稿。可前往 GitHub Actions → Update Earnings Transcripts → Run workflow，在 target_tickers 欄位輸入 ${ticker} 單獨補抓。`
         };
       }
       renderTranscript();
@@ -739,17 +707,21 @@
         const data = await res.json();
 
         jsonTranscripts = data.transcripts || {};
+        jsonPastCalls = Array.isArray(data.past_calls) ? data.past_calls : [];
         jsonUpcomingCalls = Array.isArray(data.upcoming_calls) ? data.upcoming_calls : [];
+        if (Array.isArray(data.watchlist_tickers) && data.watchlist_tickers.length > 0) {
+          watchlistTickers = data.watchlist_tickers.map((t) => String(t).toUpperCase());
+        }
+
         const count = Object.keys(jsonTranscripts).length;
+        updatedEl.textContent = `最後更新：${formatTaiwanTime(data.last_updated)}（逐字稿 ${count} 檔｜過去兩週 ${jsonPastCalls.length} 檔｜未來一週 ${jsonUpcomingCalls.length} 檔）`;
 
-        updatedEl.textContent = `最後更新：${formatTaiwanTime(data.last_updated)}（逐字稿 ${count} 檔｜未來行事曆 ${jsonUpcomingCalls.length} 檔）`;
-
-        if (count > 0 || jsonUpcomingCalls.length > 0) {
+        if (count > 0 || jsonUpcomingCalls.length > 0 || jsonPastCalls.length > 0) {
           badge.textContent = "已連線資料";
           badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30";
-          if (count > 0) {
-            const firstKey = Object.keys(jsonTranscripts)[0];
-            currentRecord = jsonTranscripts[firstKey];
+          const firstAvailable = watchlistTickers.find((t) => jsonTranscripts[t]) || Object.keys(jsonTranscripts)[0];
+          if (firstAvailable) {
+            currentRecord = jsonTranscripts[firstAvailable];
           }
         } else {
           badge.textContent = "目前無資料";
@@ -767,7 +739,6 @@
       renderTranscript();
     }
 
-    // 事件綁定
     document.getElementById("tickerSearchForm").addEventListener("submit", (e) => {
       e.preventDefault();
       selectTicker(document.getElementById("tickerInput").value);
@@ -815,7 +786,6 @@
       }, 2500);
     });
 
-    // 初始化
     initCustomPromptEditor();
     loadAutoUpdatedTranscripts();
   </script>
