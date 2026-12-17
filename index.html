@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>美股財報電話會議逐字稿與繁中翻譯平台</title>
+  <title>美股財報電話會議逐字稿平台</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -18,7 +18,7 @@
     @media (min-width: 768px) {
       .transcript-text {
         font-size: 16px;
-        line-height: 1.85;
+        line-height: 1.9;
       }
     }
     mark.hl {
@@ -105,15 +105,16 @@
       </div>
     </section>
 
-    <!-- 逐字稿與繁中翻譯閱讀區 -->
+    <!-- 英文原文閱讀區 -->
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
       <!-- 工具列 -->
-      <div class="p-4 border-b border-slate-200 space-y-3">
-        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+      <div class="p-4 sm:p-5 border-b border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="currentTickerBadge" class="px-2.5 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">-</span>
               <span id="currentSourceType" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs">尚未載入</span>
+              <span id="charCountBadge" class="text-xs text-slate-400"></span>
             </div>
             <h2 id="transcriptTitle" class="text-base sm:text-lg font-bold text-slate-900 mt-1.5">
               請選擇一檔美股或於上方輸入代號
@@ -126,56 +127,42 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-2">
-            <button id="copyEnBtn" type="button" class="min-h-[40px] px-3.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer">
-              複製原文
-            </button>
-            <button id="copyZhBtn" type="button" class="min-h-[40px] px-3.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer">
-              複製繁中
-            </button>
-          </div>
+          <!-- 顯眼的複製原文主按鈕 -->
+          <button
+            id="copyEnBtn"
+            type="button"
+            class="min-h-[44px] px-5 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-sm font-semibold shadow-sm inline-flex items-center justify-center gap-2 transition cursor-pointer shrink-0 w-full sm:w-auto"
+          >
+            <svg id="copyIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyBtnLabel">複製原文</span>
+          </button>
         </div>
 
-        <!-- 關鍵字搜尋與顯示模式切換 -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 border-t border-slate-100">
-          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="閱讀模式">
-            <button data-mode="split" class="mode-btn min-h-[40px] px-3.5 rounded-lg text-xs font-semibold border cursor-pointer hidden md:inline-flex items-center">
-              雙欄對照
-            </button>
-            <button data-mode="stack" class="mode-btn min-h-[40px] px-3.5 rounded-lg text-xs font-semibold border cursor-pointer">
-              上下對照
-            </button>
-            <button data-mode="zh" class="mode-btn min-h-[40px] px-3.5 rounded-lg text-xs font-semibold border cursor-pointer">
-              僅看繁體中文
-            </button>
-            <button data-mode="en" class="mode-btn min-h-[40px] px-3.5 rounded-lg text-xs font-semibold border cursor-pointer">
-              僅看英文原文
-            </button>
-          </div>
-
-          <div class="flex items-center gap-2 w-full md:w-72">
-            <input
-              id="highlightInput"
-              type="text"
-              placeholder="內文搜尋高亮（如 margin、AI）"
-              autocomplete="off"
-              class="min-h-[40px] w-full px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-            />
-            <span id="matchCount" class="text-xs text-slate-500 shrink-0 w-12 text-right"></span>
-          </div>
+        <!-- 關鍵字搜尋列 -->
+        <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+          <input
+            id="highlightInput"
+            type="text"
+            placeholder="內文關鍵字搜尋高亮（如 margin、guidance、AI、capex）"
+            autocomplete="off"
+            class="min-h-[42px] w-full sm:max-w-md px-3.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
+          <span id="matchCount" class="text-xs text-slate-500 shrink-0 w-14 text-right"></span>
         </div>
       </div>
 
-      <!-- 內文容器 -->
-      <div id="transcriptGrid" class="grid grid-cols-1 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-        <div id="zhPane" class="p-4 sm:p-6">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-3">繁體中文翻譯</h3>
-          <div id="zhContent" class="transcript-text text-slate-800"></div>
+      <!-- 原文內容 -->
+      <div class="p-4 sm:p-6 bg-slate-50/40">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            英文原文 (English Transcript)
+          </h3>
+          <span class="text-xs text-slate-400">可點擊上方「複製原文」一鍵帶走整篇文字</span>
         </div>
-        <div id="enPane" class="p-4 sm:p-6 bg-slate-50/50">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">英文原文 (English Transcript)</h3>
-          <div id="enContent" class="transcript-text text-slate-700"></div>
-        </div>
+        <div id="enContent" class="transcript-text text-slate-800 max-w-4xl"></div>
       </div>
     </section>
   </main>
@@ -203,17 +190,13 @@
       english_text:
         "Operator: Good afternoon, and welcome to the quarterly earnings conference call.\n\n" +
         "CEO: Thank you for joining us today. We delivered strong revenue growth driven by sustained AI infrastructure demand and disciplined operating margin expansion.\n\n" +
-        "CFO: Looking ahead, our guidance reflects continued capital expenditure investments while maintaining healthy free cash flow generation.",
-      zh_tw_text:
-        "主持人：午安，歡迎參加本季度財報電話會議。\n\n" +
-        "執行長：感謝各位今天與會。在持續強勁的 AI 基礎建設需求與審慎的營業利益率擴張帶動下，我們繳出了穩健的營收成長。\n\n" +
-        "財務長：展望未來，我們的財測反映持續性的資本支出投資，同時維持健康的自由現金流表現。"
+        "CFO: Looking ahead, our guidance reflects continued capital expenditure investments while maintaining healthy free cash flow generation."
     };
 
     let jsonTranscripts = {};
     let jsonUpcomingCalls = [];
     let currentRecord = FALLBACK_SAMPLE;
-    let currentMode = window.innerWidth >= 1024 ? "split" : "zh";
+    let copyResetTimer = null;
 
     function escapeHtml(str) {
       return (str || "")
@@ -248,6 +231,33 @@
       el.className = `rounded-xl border px-4 py-3 text-sm ${styles[type] || styles.info}`;
       el.textContent = message;
       el.classList.remove("hidden");
+    }
+
+    async function copyTextWithFallback(text) {
+      if (!text) return false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      textarea.style.top = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        const ok = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        return ok;
+      } catch (_) {
+        document.body.removeChild(textarea);
+        return false;
+      }
     }
 
     function renderSchedule() {
@@ -359,9 +369,13 @@
     function renderTranscript() {
       const kw = document.getElementById("highlightInput").value.trim();
       const isJson = Boolean(currentRecord && currentRecord.ticker !== "DEMO" && jsonTranscripts[currentRecord.ticker]);
+      const enRaw = currentRecord.english_text || "（無英文原文資料）";
 
       document.getElementById("currentTickerBadge").textContent = currentRecord.ticker || "-";
       document.getElementById("currentSourceType").textContent = isJson ? "data/earnings.json 即時資料" : "預覽範例";
+      document.getElementById("charCountBadge").textContent = currentRecord.english_text
+        ? `約 ${currentRecord.english_text.length.toLocaleString()} 字元`
+        : "";
       document.getElementById("transcriptTitle").textContent = currentRecord.title || "-";
       document.getElementById("transcriptFetchedAt").textContent = currentRecord.fetched_at
         ? `抓取時間：${formatTaiwanTime(currentRecord.fetched_at)}`
@@ -375,54 +389,11 @@
         linkEl.classList.add("hidden");
       }
 
-      const zhRaw = currentRecord.zh_tw_text && currentRecord.zh_tw_text.trim()
-        ? currentRecord.zh_tw_text
-        : "（此筆資料尚未包含繁體中文翻譯，請確認已啟用 deep-translator 並重新執行排程）";
-      const enRaw = currentRecord.english_text || "（無英文原文資料）";
-
-      const zhRes = applyHighlight(zhRaw, kw);
       const enRes = applyHighlight(enRaw, kw);
-
-      document.getElementById("zhContent").innerHTML = zhRes.html;
       document.getElementById("enContent").innerHTML = enRes.html;
-      document.getElementById("matchCount").textContent = kw ? `${zhRes.count + enRes.count} 處` : "";
+      document.getElementById("matchCount").textContent = kw ? `${enRes.count} 處` : "";
 
-      applyLayoutMode();
       renderAvailableTickers();
-    }
-
-    function applyLayoutMode() {
-      const grid = document.getElementById("transcriptGrid");
-      const zhPane = document.getElementById("zhPane");
-      const enPane = document.getElementById("enPane");
-
-      document.querySelectorAll(".mode-btn").forEach((btn) => {
-        const active = btn.dataset.mode === currentMode;
-        btn.classList.toggle("bg-slate-900", active);
-        btn.classList.toggle("text-white", active);
-        btn.classList.toggle("border-slate-900", active);
-        btn.classList.toggle("bg-white", !active);
-        btn.classList.toggle("text-slate-700", !active);
-        btn.classList.toggle("border-slate-300", !active);
-      });
-
-      if (currentMode === "split") {
-        grid.className = "grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200";
-        zhPane.classList.remove("hidden");
-        enPane.classList.remove("hidden");
-      } else if (currentMode === "stack") {
-        grid.className = "grid grid-cols-1 divide-y divide-slate-200";
-        zhPane.classList.remove("hidden");
-        enPane.classList.remove("hidden");
-      } else if (currentMode === "zh") {
-        grid.className = "grid grid-cols-1";
-        zhPane.classList.remove("hidden");
-        enPane.classList.add("hidden");
-      } else {
-        grid.className = "grid grid-cols-1";
-        zhPane.classList.add("hidden");
-        enPane.classList.remove("hidden");
-      }
     }
 
     function selectTicker(rawTicker) {
@@ -432,7 +403,7 @@
 
       if (jsonTranscripts[ticker]) {
         currentRecord = jsonTranscripts[ticker];
-        showBanner(`已從 data/earnings.json 載入 ${ticker} 最新逐字稿與繁體中文翻譯。`, "success");
+        showBanner(`已從 data/earnings.json 載入 ${ticker} 英文原文逐字稿。`, "success");
       } else {
         currentRecord = {
           ...FALLBACK_SAMPLE,
@@ -469,7 +440,7 @@
             const firstKey = Object.keys(jsonTranscripts)[0];
             currentRecord = jsonTranscripts[firstKey];
           }
-          showBanner(`已優先載入 data/earnings.json，共取得 ${count} 檔逐字稿與 ${jsonUpcomingCalls.length} 檔未來一週財報會議。`, "success");
+          showBanner(`已載入 data/earnings.json，共取得 ${count} 檔逐字稿與 ${jsonUpcomingCalls.length} 檔未來一週財報會議。`, "success");
         } else {
           badge.textContent = "JSON 目前為空";
           badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30";
@@ -497,21 +468,28 @@
     document.getElementById("reloadJsonBtn").addEventListener("click", loadAutoUpdatedTranscripts);
     document.getElementById("highlightInput").addEventListener("input", renderTranscript);
 
-    document.querySelectorAll(".mode-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        currentMode = btn.dataset.mode;
-        applyLayoutMode();
-      });
-    });
-
     document.getElementById("copyEnBtn").addEventListener("click", async () => {
-      await navigator.clipboard.writeText(currentRecord.english_text || "");
-      showBanner("已複製英文原文。", "info");
-    });
+      const btn = document.getElementById("copyEnBtn");
+      const label = document.getElementById("copyBtnLabel");
+      const text = currentRecord.english_text || "";
 
-    document.getElementById("copyZhBtn").addEventListener("click", async () => {
-      await navigator.clipboard.writeText(currentRecord.zh_tw_text || "");
-      showBanner("已複製繁體中文翻譯。", "info");
+      const ok = await copyTextWithFallback(text);
+      if (!ok) {
+        showBanner("複製失敗，請手動選取文字複製。", "warn");
+        return;
+      }
+
+      btn.classList.remove("bg-sky-600", "hover:bg-sky-500", "active:bg-sky-700");
+      btn.classList.add("bg-emerald-600", "hover:bg-emerald-500");
+      label.textContent = "✓ 已複製原文";
+      showBanner(`已將 ${currentRecord.ticker || ""} 完整英文原文複製到剪貼簿，可直接貼上翻譯或整理重點。`, "success");
+
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        btn.classList.remove("bg-emerald-600", "hover:bg-emerald-500");
+        btn.classList.add("bg-sky-600", "hover:bg-sky-500", "active:bg-sky-700");
+        label.textContent = "複製原文";
+      }, 2500);
     });
 
     // 初始化
