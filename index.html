@@ -79,7 +79,7 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
-    <!-- 固定下載追蹤名單（與過去兩週自動更新分開） -->
+    <!-- 固定下載追蹤名單 -->
     <section id="availableTickersSection" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div class="flex flex-wrap items-center gap-2 min-w-0">
@@ -116,7 +116,7 @@
 
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-slate-800">未來一週即將召開的會議</h2>
+          <h2 class="text-sm font-bold text-slate-800">未來一週即將召開</h2>
           <span id="upcomingSourceLabel" class="text-xs text-slate-500 shrink-0">Alpha Vantage 行事曆</span>
         </div>
         <div id="upcomingCallsList" class="divide-y divide-slate-100 max-h-[360px] overflow-y-auto"></div>
@@ -243,6 +243,7 @@
     const LEGACY_PROMPT_STORAGE_KEY = "us_earnings_custom_prompt_v1";
     const PROMPT_TEMPLATES_STORAGE_KEY = "us_earnings_prompt_templates_v2";
     const ACTIVE_TEMPLATE_STORAGE_KEY = "us_earnings_active_template_v2";
+    const SEEN_TIMESTAMPS_KEY = "us_earnings_seen_timestamps_v1";
 
     const DEFAULT_WATCHLIST_TICKERS = [
       "AAPL", "NVDA", "AVGO", "MSFT", "COST",
@@ -315,6 +316,7 @@
     let jsonTranscripts = {};
     let jsonPastCalls = [];
     let jsonUpcomingCalls = [];
+    let seenTimestamps = {};
     let currentRecord = FALLBACK_SAMPLE;
     let copyResetTimer = null;
     let copyPromptResetTimer = null;
@@ -341,6 +343,45 @@
         minute: "2-digit",
         hour12: false
       }) + " (台灣時間)";
+    }
+
+    function formatShortDate(isoString) {
+      if (!isoString) return "";
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return String(isoString).slice(0, 10);
+      return d.toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
+    }
+
+    function loadSeenTimestamps() {
+      try {
+        const raw = localStorage.getItem(SEEN_TIMESTAMPS_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === "object") ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveSeenTimestamps() {
+      try {
+        localStorage.setItem(SEEN_TIMESTAMPS_KEY, JSON.stringify(seenTimestamps));
+      } catch (_) {}
+    }
+
+    function markTickerAsSeen(ticker) {
+      const item = jsonTranscripts[ticker];
+      if (!item || !item.fetched_at) return;
+      if (seenTimestamps[ticker] !== item.fetched_at) {
+        seenTimestamps[ticker] = item.fetched_at;
+        saveSeenTimestamps();
+      }
+    }
+
+    function hasUnreadUpdate(ticker) {
+      const item = jsonTranscripts[ticker];
+      if (!item || !item.fetched_at) return false;
+      return seenTimestamps[ticker] !== item.fetched_at;
     }
 
     function getActiveTemplateLabel() {
@@ -526,39 +567,80 @@
     function renderSchedule() {
       const pastEl = document.getElementById("pastCallsList");
       const pastLabel = document.getElementById("pastSourceLabel");
+      const fourteenDaysAgo = Date.now() - 14 * 24 * 60 * 60 * 1000;
 
-      if (jsonPastCalls.length > 0) {
-        pastLabel.textContent = `自動歸檔（共 ${jsonPastCalls.length} 檔）`;
-        pastEl.innerHTML = jsonPastCalls.map((item) => {
-          const hasTranscript = Boolean(jsonTranscripts[item.ticker]);
-          return `
-            <button
-              type="button"
-              data-ticker="${escapeHtml(item.ticker)}"
-              class="past-call-btn w-full min-h-[56px] px-4 py-3 text-left hover:bg-slate-50 active:bg-slate-100 flex items-center justify-between gap-3 transition cursor-pointer"
-            >
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-bold text-slate-900">${escapeHtml(item.ticker)}</span>
-                  ${item.is_watched ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 text-[11px] font-medium">固定名單</span>' : ""}
-                  ${hasTranscript ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-medium">已收錄</span>' : ""}
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(item.company)}</p>
+      // 合併 past_calls 與近 14 天內已收錄的 transcripts（以 ticker 去重）
+      const mergedMap = new Map();
+
+      jsonPastCalls.forEach((item) => {
+        const ticker = (item.ticker || "").toUpperCase();
+        if (!ticker) return;
+        mergedMap.set(ticker, {
+          ticker,
+          company: item.company || ticker,
+          report_date: item.report_date || "",
+          fiscal_date_ending: item.fiscal_date_ending || "",
+          is_watched: Boolean(item.is_watched || watchlistTickers.includes(ticker)),
+          has_transcript: Boolean(jsonTranscripts[ticker])
+        });
+      });
+
+      Object.values(jsonTranscripts).forEach((item) => {
+        const ticker = (item.ticker || "").toUpperCase();
+        if (!ticker) return;
+        const fetchedMs = item.fetched_at ? new Date(item.fetched_at).getTime() : NaN;
+        if (!isNaN(fetchedMs) && fetchedMs < fourteenDaysAgo) return;
+
+        if (mergedMap.has(ticker)) {
+          mergedMap.get(ticker).has_transcript = true;
+        } else {
+          mergedMap.set(ticker, {
+            ticker,
+            company: item.title || `${ticker} Earnings Call`,
+            report_date: formatShortDate(item.fetched_at),
+            fiscal_date_ending: "",
+            is_watched: watchlistTickers.includes(ticker),
+            has_transcript: true
+          });
+        }
+      });
+
+      const mergedPast = Array.from(mergedMap.values()).sort((a, b) => {
+        const dateCmp = (b.report_date || "").localeCompare(a.report_date || "");
+        if (dateCmp !== 0) return dateCmp;
+        if (b.is_watched !== a.is_watched) return b.is_watched ? 1 : -1;
+        return a.ticker.localeCompare(b.ticker);
+      });
+
+      if (mergedPast.length > 0) {
+        pastLabel.textContent = `共 ${mergedPast.length} 檔`;
+        pastEl.innerHTML = mergedPast.map((item) => `
+          <button
+            type="button"
+            data-ticker="${escapeHtml(item.ticker)}"
+            class="past-call-btn w-full min-h-[56px] px-4 py-3 text-left hover:bg-slate-50 active:bg-slate-100 flex items-center justify-between gap-3 transition cursor-pointer"
+          >
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-slate-900">${escapeHtml(item.ticker)}</span>
+                ${item.is_watched ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 text-[11px] font-medium">固定名單</span>' : ""}
+                ${item.has_transcript ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-medium">已收錄</span>' : ""}
               </div>
-              <div class="text-right shrink-0">
-                <div class="text-xs font-medium text-slate-700">${escapeHtml(item.report_date)}</div>
-                ${item.fiscal_date_ending ? `<div class="text-[11px] text-slate-400">財季截止 ${escapeHtml(item.fiscal_date_ending)}</div>` : ""}
-              </div>
-            </button>
-          `;
-        }).join("");
+              <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(item.company)}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-medium text-slate-700">${escapeHtml(item.report_date)}</div>
+              ${item.fiscal_date_ending ? `<div class="text-[11px] text-slate-400">財季截止 ${escapeHtml(item.fiscal_date_ending)}</div>` : ""}
+            </div>
+          </button>
+        `).join("");
 
         pastEl.querySelectorAll(".past-call-btn").forEach((btn) => {
           btn.addEventListener("click", () => selectTicker(btn.dataset.ticker));
         });
       } else {
         pastLabel.textContent = "等待排程累積";
-        pastEl.innerHTML = '<div class="px-4 py-6 text-xs text-slate-500 text-center">尚無過去兩週由行事曆自動歸檔的會議（排程每日執行後，過期會議會自動移入此區，與上方 15 檔固定名單分開）。</div>';
+        pastEl.innerHTML = '<div class="px-4 py-6 text-xs text-slate-500 text-center">過去兩週尚無已召開或新收錄的會議紀錄。</div>';
       }
 
       const upEl = document.getElementById("upcomingCallsList");
@@ -592,7 +674,6 @@
       const container = document.getElementById("availableTickersList");
       const countLabel = document.getElementById("watchlistCountLabel");
 
-      // 合併固定 15 檔名單與其他已抓取的逐字稿，固定名單維持指定順序
       const extraTickers = Object.keys(jsonTranscripts)
         .filter((t) => !watchlistTickers.includes(t))
         .sort();
@@ -604,6 +685,8 @@
       container.innerHTML = ordered.map((ticker) => {
         const isActive = currentRecord && currentRecord.ticker === ticker;
         const hasData = Boolean(jsonTranscripts[ticker]);
+        const showUpdateDot = !isActive && hasUnreadUpdate(ticker);
+
         let cls = "";
         if (isActive) {
           cls = "bg-slate-900 text-white shadow-sm";
@@ -620,7 +703,7 @@
             class="quick-ticker-btn min-h-[38px] px-3.5 rounded-lg text-xs font-bold cursor-pointer transition whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${cls}"
           >
             <span>${ticker}</span>
-            ${hasData && !isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" title="已收錄逐字稿"></span>' : ""}
+            ${showUpdateDot ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" title="有新更新，點擊查看後清除"></span>' : ""}
           </button>
         `;
       }).join("");
@@ -685,6 +768,7 @@
 
       if (jsonTranscripts[ticker]) {
         currentRecord = jsonTranscripts[ticker];
+        markTickerAsSeen(ticker);
       } else {
         currentRecord = {
           ticker,
@@ -713,6 +797,20 @@
           watchlistTickers = data.watchlist_tickers.map((t) => String(t).toUpperCase());
         }
 
+        // 首次造訪時先記錄目前既有時間戳記為已讀，避免初始出現一整排綠點
+        const storedSeen = loadSeenTimestamps();
+        if (storedSeen === null) {
+          seenTimestamps = {};
+          Object.entries(jsonTranscripts).forEach(([ticker, item]) => {
+            if (item && item.fetched_at) {
+              seenTimestamps[ticker] = item.fetched_at;
+            }
+          });
+          saveSeenTimestamps();
+        } else {
+          seenTimestamps = storedSeen;
+        }
+
         const count = Object.keys(jsonTranscripts).length;
         updatedEl.textContent = `最後更新：${formatTaiwanTime(data.last_updated)}（逐字稿 ${count} 檔｜過去兩週 ${jsonPastCalls.length} 檔｜未來一週 ${jsonUpcomingCalls.length} 檔）`;
 
@@ -722,6 +820,7 @@
           const firstAvailable = watchlistTickers.find((t) => jsonTranscripts[t]) || Object.keys(jsonTranscripts)[0];
           if (firstAvailable) {
             currentRecord = jsonTranscripts[firstAvailable];
+            markTickerAsSeen(firstAvailable);
           }
         } else {
           badge.textContent = "目前無資料";
