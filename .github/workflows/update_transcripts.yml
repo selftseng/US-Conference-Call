@@ -4,7 +4,6 @@ on:
   schedule:
     # 每天 UTC 22:00（台灣時間隔日早上 06:00）自動執行
     - cron: '0 22 * * *'
-  # 允許在電腦或手機 GitHub App 手動觸發，並可選填指定季度
   workflow_dispatch:
     inputs:
       target_quarter:
@@ -31,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests deep-translator
+          pip install requests
 
       - name: Run update script
         env:
