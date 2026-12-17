@@ -155,49 +155,56 @@
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3l1.912 5.813a2 2 0 001.275 1.275L21 12l-5.813 1.912a2 2 0 00-1.275 1.275L12 21l-1.912-5.813a2 2 0 00-1.275-1.275L3 12l5.813-1.912a2 2 0 001.275-1.275L12 3z"></path>
               </svg>
-              <span id="copyPromptLabel">複製＋摘要 Prompt</span>
+              <span id="copyPromptLabel">複製＋重點摘要</span>
             </button>
           </div>
         </div>
 
-        <!-- 可展開的自訂摘要 Prompt 設定區 -->
-        <details id="promptEditorDetails" class="group rounded-xl border border-indigo-100 bg-indigo-50/50 overflow-hidden">
-          <summary class="flex items-center justify-between gap-2 px-4 py-2.5 cursor-pointer select-none hover:bg-indigo-50 transition">
-            <div class="flex flex-wrap items-center gap-2">
-              <svg class="w-4 h-4 text-indigo-600 transition-transform group-open:rotate-90 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
-              </svg>
-              <span class="text-xs sm:text-sm font-semibold text-indigo-900">自訂摘要 Prompt（自動儲存）</span>
-              <span id="promptSaveStatus" class="text-[11px] px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">
-                預設模板
-              </span>
-            </div>
-            <span class="text-xs text-indigo-600 font-medium group-open:hidden">展開編輯</span>
-            <span class="text-xs text-indigo-600 font-medium hidden group-open:inline">收合</span>
-          </summary>
-
-          <div class="px-4 pb-4 pt-2 border-t border-indigo-100 space-y-2.5">
-            <p class="text-xs text-slate-600">
-              修改後會自動儲存在此瀏覽器（<code class="px-1 py-0.5 rounded bg-white border border-slate-200 text-[11px]">localStorage</code>），點擊「複製＋摘要 Prompt」時會直接套用下方文字並接上股票代號、標題與逐字稿原文。
-            </p>
-            <textarea
-              id="customPromptInput"
-              rows="8"
-              placeholder="請輸入你想附在逐字稿前方的摘要指令..."
-              class="w-full p-3 rounded-lg border border-indigo-200 bg-white text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
-            ></textarea>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span id="promptCharCount" class="text-xs text-slate-500"></span>
-              <button
-                id="resetPromptBtn"
-                type="button"
-                class="min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
-              >
-                恢復預設模板
-              </button>
-            </div>
+        <!-- 多組模板快速切換與可展開編輯區 -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-medium text-slate-500 mr-1">Prompt 模板：</span>
+            <div id="promptTemplateButtons" class="flex flex-wrap gap-2"></div>
           </div>
-        </details>
+
+          <details id="promptEditorDetails" class="group rounded-xl border border-indigo-100 bg-indigo-50/50 overflow-hidden">
+            <summary class="flex items-center justify-between gap-2 px-4 py-2.5 cursor-pointer select-none hover:bg-indigo-50 transition">
+              <div class="flex flex-wrap items-center gap-2">
+                <svg class="w-4 h-4 text-indigo-600 transition-transform group-open:rotate-90 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                </svg>
+                <span id="promptEditorTitle" class="text-xs sm:text-sm font-semibold text-indigo-900">編輯「重點摘要」Prompt（自動儲存）</span>
+                <span id="promptSaveStatus" class="text-[11px] px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">
+                  預設模板
+                </span>
+              </div>
+              <span class="text-xs text-indigo-600 font-medium group-open:hidden">展開編輯</span>
+              <span class="text-xs text-indigo-600 font-medium hidden group-open:inline">收合</span>
+            </summary>
+
+            <div class="px-4 pb-4 pt-2 border-t border-indigo-100 space-y-2.5">
+              <p class="text-xs text-slate-600">
+                每一組模板都可以獨立微調並自動儲存在瀏覽器（<code class="px-1 py-0.5 rounded bg-white border border-slate-200 text-[11px]">localStorage</code>）。點擊上方紫色按鈕時，會直接套用目前選取的模板並接上股票代號、標題與逐字稿原文。
+              </p>
+              <textarea
+                id="customPromptInput"
+                rows="8"
+                placeholder="請輸入你想附在逐字稿前方的摘要指令..."
+                class="w-full p-3 rounded-lg border border-indigo-200 bg-white text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
+              ></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="promptCharCount" class="text-xs text-slate-500"></span>
+                <button
+                  id="resetPromptBtn"
+                  type="button"
+                  class="min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
+                >
+                  恢復目前模板預設
+                </button>
+              </div>
+            </div>
+          </details>
+        </div>
 
         <!-- 關鍵字搜尋列 -->
         <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
@@ -218,7 +225,7 @@
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
             英文原文 (English Transcript)
           </h3>
-          <span class="text-xs text-slate-400">點「複製＋摘要 Prompt」可直接貼進 AI 產出繁中重點</span>
+          <span class="text-xs text-slate-400">可先選取 Prompt 模板，再點紫色按鈕一鍵複製</span>
         </div>
         <div id="enContent" class="transcript-text text-slate-800 max-w-4xl"></div>
       </div>
@@ -226,7 +233,9 @@
   </main>
 
   <script>
-    const PROMPT_STORAGE_KEY = "us_earnings_custom_prompt_v1";
+    const LEGACY_PROMPT_STORAGE_KEY = "us_earnings_custom_prompt_v1";
+    const PROMPT_TEMPLATES_STORAGE_KEY = "us_earnings_prompt_templates_v2";
+    const ACTIVE_TEMPLATE_STORAGE_KEY = "us_earnings_active_template_v2";
 
     const PAST_CALLS = [
       { ticker: "AVGO", company: "Broadcom Inc.", quarter: "Q4 FY2026", date: "2026-12-10" },
@@ -253,19 +262,56 @@
         "CFO: Looking ahead, our guidance reflects continued capital expenditure investments while maintaining healthy free cash flow generation."
     };
 
-    const DEFAULT_SUMMARY_PROMPT = [
-      "你是一位專業的買方股市研究員，請閱讀以下美股財報電話會議逐字稿，並以「繁體中文」產出結構化重點摘要（專有名詞如 GAAP、Non-GAAP、Guidance、CapEx、Gross Margin 可保留英文或括號對照）。",
-      "",
-      "請嚴格依據逐字稿內容整理，不要自行編造未提及的數字，並依照以下架構輸出：",
-      "1. **核心結論與亮點（3～5 點）**：一句話總結本季定調與最關鍵的驚喜或疑慮。",
-      "2. **財務表現與財測（Guidance）**：整理營收、毛利率、營業利益率、EPS、資本支出（CapEx）、自由現金流、庫藏股／股利與下季／全年展望的具體數字及管理層說明。",
-      "3. **關鍵成長動能與風險**：需求能見度、產品／部門別表現、定價能力、供應鏈瓶頸或總經與監管變數。",
-      "4. **Q&A 分析師問答精華**：列出法人最集中追問的 3～6 個議題、提問核心與管理層回應重點，並簡評管理層語氣（偏審慎／中性／樂觀）。",
-      "5. **重要原話摘錄**：挑出 2～3 句最具指標性的英文關鍵原話並附上繁中翻譯。",
-      "",
-      "---"
-    ].join("\n");
+    const DEFAULT_PROMPT_TEMPLATES = {
+      summary: {
+        label: "重點摘要",
+        text: [
+          "你是一位專業的買方股市研究員，請閱讀以下美股財報電話會議逐字稿，並以「繁體中文」產出結構化重點摘要（專有名詞如 GAAP、Non-GAAP、Guidance、CapEx、Gross Margin 可保留英文或括號對照）。",
+          "",
+          "請嚴格依據逐字稿內容整理，不要自行編造未提及的數字，並依照以下架構輸出：",
+          "1. **核心結論與亮點（3～5 點）**：一句話總結本季定調與最關鍵的驚喜或疑慮。",
+          "2. **財務表現與財測（Guidance）**：整理營收、毛利率、營業利益率、EPS、資本支出（CapEx）、自由現金流、庫藏股／股利與下季／全年展望的具體數字及管理層說明。",
+          "3. **關鍵成長動能與風險**：需求能見度、產品／部門別表現、定價能力、供應鏈瓶頸或總經與監管變數。",
+          "4. **Q&A 分析師問答精華**：列出法人最集中追問的 3～6 個議題、提問核心與管理層回應重點，並簡評管理層語氣（偏審慎／中性／樂觀）。",
+          "5. **重要原話摘錄**：挑出 2～3 句最具指標性的英文關鍵原話並附上繁中翻譯。",
+          "",
+          "---"
+        ].join("\n")
+      },
+      qa: {
+        label: "只看 Q&A",
+        text: [
+          "你是一位專業的買方股市研究員，請忽略前半段例行性準備聲明，只針對以下逐字稿中的「Q&A 分析師問答環節」，以「繁體中文」逐題整理重點：",
+          "",
+          "請嚴格依據逐字稿內容回答，每題依照以下格式列出：",
+          "- **提問機構／分析師**（若逐字稿有提及）",
+          "- **核心問題**：法人真正想確認的關鍵假設或疑慮",
+          "- **管理層回應**：給出的具體數字、時間點、訂單能見度或態度",
+          "- **答覆評價**：簡評回答是否正面具體（偏明確／偏保留／閃避核心）",
+          "",
+          "最後請補上 3 點「本場 Q&A 顯示法人最擔心的議題排序」。",
+          "",
+          "---"
+        ].join("\n")
+      },
+      risks: {
+        label: "風險與財測",
+        text: [
+          "你是一位偏保守審慎的機構投資研究員，請閱讀以下逐字稿，專門從「財測（Guidance）變化與潛在風險（Bear Case）」角度，以「繁體中文」輸出分析：",
+          "",
+          "1. **下季與全年財測整理**：列出所有明確給出的營收、毛利率、營業費用、CapEx、稅率、EPS 與現金流區間，並標註管理層對假設前提的說明。",
+          "2. **毛利率與成本壓力**：點出價格競爭、原物料／零組件漲價、折舊攤提、匯率或產能利用率等壓抑利潤率的因素。",
+          "3. **需求遞延與供應鏈風險**：是否有客戶拉貨放緩、庫存調整、交期延後、產能瓶頸或單一客戶集中風險。",
+          "4. **管理層措辭轉趨謹慎之處**：挑出語氣模糊、條件限定較多或較過去保守的關鍵句子（附上英文原話與繁中翻譯）。",
+          "5. **後續追蹤驗證清單（3～5 項）**：列出下季法說會或月營收最該驗證的指標。",
+          "",
+          "---"
+        ].join("\n")
+      }
+    };
 
+    let customTemplates = {};
+    let activeTemplateKey = "summary";
     let jsonTranscripts = {};
     let jsonUpcomingCalls = [];
     let currentRecord = FALLBACK_SAMPLE;
@@ -308,6 +354,18 @@
       el.classList.remove("hidden");
     }
 
+    function getActiveTemplateLabel() {
+      const tpl = DEFAULT_PROMPT_TEMPLATES[activeTemplateKey] || DEFAULT_PROMPT_TEMPLATES.summary;
+      return tpl.label;
+    }
+
+    function getActiveTemplateText() {
+      if (Object.prototype.hasOwnProperty.call(customTemplates, activeTemplateKey)) {
+        return customTemplates[activeTemplateKey];
+      }
+      return DEFAULT_PROMPT_TEMPLATES[activeTemplateKey].text;
+    }
+
     function updatePromptStatus(text, isCustom = false) {
       const badge = document.getElementById("promptSaveStatus");
       badge.textContent = text;
@@ -318,51 +376,129 @@
       }
     }
 
+    function saveTemplatesToStorage() {
+      try {
+        localStorage.setItem(PROMPT_TEMPLATES_STORAGE_KEY, JSON.stringify(customTemplates));
+        localStorage.setItem(ACTIVE_TEMPLATE_STORAGE_KEY, activeTemplateKey);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function renderPromptTemplateButtons() {
+      const container = document.getElementById("promptTemplateButtons");
+      container.innerHTML = Object.entries(DEFAULT_PROMPT_TEMPLATES).map(([key, tpl]) => {
+        const isActive = key === activeTemplateKey;
+        const isCustomized = Object.prototype.hasOwnProperty.call(customTemplates, key) && customTemplates[key] !== tpl.text;
+        const cls = isActive
+          ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+          : "bg-white text-slate-700 border-slate-300 hover:bg-indigo-50 hover:border-indigo-300";
+        return `
+          <button
+            type="button"
+            data-template-key="${key}"
+            class="tpl-btn min-h-[36px] px-3.5 rounded-lg border text-xs font-semibold cursor-pointer transition inline-flex items-center gap-1.5 ${cls}"
+          >
+            <span>${tpl.label}</span>
+            ${isCustomized ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? "bg-amber-300" : "bg-emerald-500"}" title="已自訂內容"></span>` : ""}
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".tpl-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchPromptTemplate(btn.dataset.templateKey));
+      });
+    }
+
+    function syncPromptEditorUI() {
+      const textarea = document.getElementById("customPromptInput");
+      const countEl = document.getElementById("promptCharCount");
+      const titleEl = document.getElementById("promptEditorTitle");
+      const copyPromptLabel = document.getElementById("copyPromptLabel");
+
+      const label = getActiveTemplateLabel();
+      const text = getActiveTemplateText();
+      const isDefault = text === DEFAULT_PROMPT_TEMPLATES[activeTemplateKey].text;
+
+      textarea.value = text;
+      countEl.textContent = `目前 ${text.length.toLocaleString()} 字元`;
+      titleEl.textContent = `編輯「${label}」Prompt（自動儲存）`;
+      if (!copyPromptResetTimer) {
+        copyPromptLabel.textContent = `複製＋${label}`;
+      }
+      updatePromptStatus(isDefault ? "預設模板" : "已自訂內容", !isDefault);
+      renderPromptTemplateButtons();
+    }
+
+    function switchPromptTemplate(key) {
+      if (!DEFAULT_PROMPT_TEMPLATES[key]) return;
+      activeTemplateKey = key;
+      saveTemplatesToStorage();
+      clearTimeout(saveStatusTimer);
+      syncPromptEditorUI();
+    }
+
     function initCustomPromptEditor() {
+      try {
+        const savedMap = localStorage.getItem(PROMPT_TEMPLATES_STORAGE_KEY);
+        if (savedMap) {
+          const parsed = JSON.parse(savedMap);
+          if (parsed && typeof parsed === "object") {
+            customTemplates = parsed;
+          }
+        } else {
+          // 相容遷移：若舊版有自訂過單一模板，帶入「重點摘要」
+          const legacy = localStorage.getItem(LEGACY_PROMPT_STORAGE_KEY);
+          if (legacy && legacy.trim() !== "") {
+            customTemplates.summary = legacy;
+          }
+        }
+
+        const savedActive = localStorage.getItem(ACTIVE_TEMPLATE_STORAGE_KEY);
+        if (savedActive && DEFAULT_PROMPT_TEMPLATES[savedActive]) {
+          activeTemplateKey = savedActive;
+        }
+      } catch (_) {}
+
       const textarea = document.getElementById("customPromptInput");
       const countEl = document.getElementById("promptCharCount");
 
-      let saved = null;
-      try {
-        saved = localStorage.getItem(PROMPT_STORAGE_KEY);
-      } catch (_) {}
-
-      if (saved !== null && saved.trim() !== "") {
-        textarea.value = saved;
-        updatePromptStatus("已載入自訂內容", true);
-      } else {
-        textarea.value = DEFAULT_SUMMARY_PROMPT;
-        updatePromptStatus("預設模板", false);
-      }
-      countEl.textContent = `目前 ${textarea.value.length.toLocaleString()} 字元`;
-
       textarea.addEventListener("input", () => {
         const val = textarea.value;
+        const isDefault = val === DEFAULT_PROMPT_TEMPLATES[activeTemplateKey].text;
+        if (isDefault) {
+          delete customTemplates[activeTemplateKey];
+        } else {
+          customTemplates[activeTemplateKey] = val;
+        }
+
         countEl.textContent = `目前 ${val.length.toLocaleString()} 字元`;
-        try {
-          localStorage.setItem(PROMPT_STORAGE_KEY, val);
-          const isDefault = val === DEFAULT_SUMMARY_PROMPT;
+        const ok = saveTemplatesToStorage();
+        if (ok) {
           updatePromptStatus(isDefault ? "預設模板" : "已自動儲存", !isDefault);
+          renderPromptTemplateButtons();
           clearTimeout(saveStatusTimer);
           if (!isDefault) {
             saveStatusTimer = setTimeout(() => {
-              updatePromptStatus("已儲存自訂內容", true);
+              updatePromptStatus("已自訂內容", true);
             }, 1800);
           }
-        } catch (_) {
+        } else {
           updatePromptStatus("瀏覽器不允許儲存", false);
         }
       });
 
       document.getElementById("resetPromptBtn").addEventListener("click", () => {
-        textarea.value = DEFAULT_SUMMARY_PROMPT;
-        countEl.textContent = `目前 ${textarea.value.length.toLocaleString()} 字元`;
-        try {
-          localStorage.removeItem(PROMPT_STORAGE_KEY);
-        } catch (_) {}
+        const label = getActiveTemplateLabel();
+        delete customTemplates[activeTemplateKey];
+        saveTemplatesToStorage();
+        syncPromptEditorUI();
         updatePromptStatus("已恢復預設", false);
-        showBanner("已將摘要 Prompt 恢復為預設模板。", "info");
+        showBanner(`已將「${label}」模板恢復為預設內容。`, "info");
       });
+
+      syncPromptEditorUI();
     }
 
     async function copyTextWithFallback(text) {
@@ -393,8 +529,8 @@
     }
 
     function buildPromptWithTranscript(record) {
-      const promptInput = document.getElementById("customPromptInput");
-      const header = (promptInput && promptInput.value.trim()) ? promptInput.value.trim() : DEFAULT_SUMMARY_PROMPT;
+      const promptText = getActiveTemplateText().trim();
+      const header = promptText || DEFAULT_PROMPT_TEMPLATES[activeTemplateKey].text;
       const titleLine = `會議標題：${record.title || record.ticker || "未命名會議"}`;
       const tickerLine = `股票代號：${record.ticker || "-"}`;
       const body = record.english_text || "";
@@ -634,6 +770,7 @@
     document.getElementById("copyPromptBtn").addEventListener("click", async () => {
       const btn = document.getElementById("copyPromptBtn");
       const label = document.getElementById("copyPromptLabel");
+      const tplLabel = getActiveTemplateLabel();
       const payload = buildPromptWithTranscript(currentRecord);
       const ok = await copyTextWithFallback(payload);
       if (!ok) {
@@ -643,14 +780,15 @@
 
       btn.classList.remove("bg-indigo-600", "hover:bg-indigo-500", "active:bg-indigo-700");
       btn.classList.add("bg-emerald-600", "hover:bg-emerald-500");
-      label.textContent = "✓ 已複製 Prompt＋原文";
-      showBanner(`已複製 ${currentRecord.ticker || ""} 的「自訂 Prompt ＋ 英文原文」，直接貼進 AI 工具即可產出摘要。`, "success");
+      label.textContent = `✓ 已複製「${tplLabel}」`;
+      showBanner(`已複製 ${currentRecord.ticker || ""} 的「${tplLabel}」Prompt ＋ 英文原文，直接貼進 AI 工具即可產出分析。`, "success");
 
       clearTimeout(copyPromptResetTimer);
       copyPromptResetTimer = setTimeout(() => {
         btn.classList.remove("bg-emerald-600", "hover:bg-emerald-500");
         btn.classList.add("bg-indigo-600", "hover:bg-indigo-500", "active:bg-indigo-700");
-        label.textContent = "複製＋摘要 Prompt";
+        label.textContent = `複製＋${getActiveTemplateLabel()}`;
+        copyPromptResetTimer = null;
       }, 2500);
     });
 
