@@ -1,5 +1,23 @@
 {
-  "last_updated": "2026-12-17T04:35:57.079012+00:00",
+  "last_updated": "2026-12-17T22:26:21.920771+00:00",
+  "watchlist_tickers": [
+    "AAPL",
+    "NVDA",
+    "AVGO",
+    "MSFT",
+    "COST",
+    "TSLA",
+    "GOOGL",
+    "AMZN",
+    "META",
+    "ORCL",
+    "CRWV",
+    "PLTR",
+    "CRWD",
+    "PANW",
+    "VRT"
+  ],
+  "past_calls": [],
   "upcoming_calls": [
     {
       "ticker": "ACN",
