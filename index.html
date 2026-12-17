@@ -109,7 +109,7 @@
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
       <!-- 工具列 -->
       <div class="p-4 sm:p-5 border-b border-slate-200 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="currentTickerBadge" class="px-2.5 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">-</span>
@@ -127,18 +127,31 @@
             </div>
           </div>
 
-          <!-- 顯眼的複製原文主按鈕 -->
-          <button
-            id="copyEnBtn"
-            type="button"
-            class="min-h-[44px] px-5 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-sm font-semibold shadow-sm inline-flex items-center justify-center gap-2 transition cursor-pointer shrink-0 w-full sm:w-auto"
-          >
-            <svg id="copyIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span id="copyBtnLabel">複製原文</span>
-          </button>
+          <!-- 雙複製按鈕區 -->
+          <div class="flex flex-col sm:flex-row gap-2 shrink-0 w-full lg:w-auto">
+            <button
+              id="copyEnBtn"
+              type="button"
+              class="min-h-[44px] px-4 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-sm font-semibold shadow-sm inline-flex items-center justify-center gap-2 transition cursor-pointer w-full sm:w-auto"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copyBtnLabel">複製原文</span>
+            </button>
+
+            <button
+              id="copyPromptBtn"
+              type="button"
+              class="min-h-[44px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-sm font-semibold shadow-sm inline-flex items-center justify-center gap-2 transition cursor-pointer w-full sm:w-auto"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3l1.912 5.813a2 2 0 001.275 1.275L21 12l-5.813 1.912a2 2 0 00-1.275 1.275L12 21l-1.912-5.813a2 2 0 00-1.275-1.275L3 12l5.813-1.912a2 2 0 001.275-1.275L12 3z"></path>
+              </svg>
+              <span id="copyPromptLabel">複製＋摘要 Prompt</span>
+            </button>
+          </div>
         </div>
 
         <!-- 關鍵字搜尋列 -->
@@ -160,7 +173,7 @@
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
             英文原文 (English Transcript)
           </h3>
-          <span class="text-xs text-slate-400">可點擊上方「複製原文」一鍵帶走整篇文字</span>
+          <span class="text-xs text-slate-400">點「複製＋摘要 Prompt」可直接貼進 AI 產出繁中重點</span>
         </div>
         <div id="enContent" class="transcript-text text-slate-800 max-w-4xl"></div>
       </div>
@@ -193,10 +206,24 @@
         "CFO: Looking ahead, our guidance reflects continued capital expenditure investments while maintaining healthy free cash flow generation."
     };
 
+    const SUMMARY_PROMPT_HEADER = [
+      "你是一位專業的買方股市研究員，請閱讀以下美股財報電話會議逐字稿，並以「繁體中文」產出結構化重點摘要（專有名詞如 GAAP、Non-GAAP、Guidance、CapEx、Gross Margin 可保留英文或括號對照）。",
+      "",
+      "請嚴格依據逐字稿內容整理，不要自行編造未提及的數字，並依照以下架構輸出：",
+      "1. **核心結論與亮點（3～5 點）**：一句話總結本季定調與最關鍵的驚喜或疑慮。",
+      "2. **財務表現與財測（Guidance）**：整理營收、毛利率、營業利益率、EPS、資本支出（CapEx）、自由現金流、庫藏股／股利與下季／全年展望的具體數字及管理層說明。",
+      "3. **關鍵成長動能與風險**：需求能見度、產品／部門別表現、定價能力、供應鏈瓶頸或總經與監管變數。",
+      "4. **Q&A 分析師問答精華**：列出法人最集中追問的 3～6 個議題、提問核心與管理層回應重點，並簡評管理層語氣（偏審慎／中性／樂觀）。",
+      "5. **重要原話摘錄**：挑出 2～3 句最具指標性的英文關鍵原話並附上繁中翻譯。",
+      "",
+      "---"
+    ].join("\n");
+
     let jsonTranscripts = {};
     let jsonUpcomingCalls = [];
     let currentRecord = FALLBACK_SAMPLE;
     let copyResetTimer = null;
+    let copyPromptResetTimer = null;
 
     function escapeHtml(str) {
       return (str || "")
@@ -258,6 +285,13 @@
         document.body.removeChild(textarea);
         return false;
       }
+    }
+
+    function buildPromptWithTranscript(record) {
+      const titleLine = `會議標題：${record.title || record.ticker || "未命名會議"}`;
+      const tickerLine = `股票代號：${record.ticker || "-"}`;
+      const body = record.english_text || "";
+      return `${SUMMARY_PROMPT_HEADER}\n${tickerLine}\n${titleLine}\n\n【英文逐字稿原文】\n${body}`;
     }
 
     function renderSchedule() {
@@ -471,9 +505,7 @@
     document.getElementById("copyEnBtn").addEventListener("click", async () => {
       const btn = document.getElementById("copyEnBtn");
       const label = document.getElementById("copyBtnLabel");
-      const text = currentRecord.english_text || "";
-
-      const ok = await copyTextWithFallback(text);
+      const ok = await copyTextWithFallback(currentRecord.english_text || "");
       if (!ok) {
         showBanner("複製失敗，請手動選取文字複製。", "warn");
         return;
@@ -482,13 +514,36 @@
       btn.classList.remove("bg-sky-600", "hover:bg-sky-500", "active:bg-sky-700");
       btn.classList.add("bg-emerald-600", "hover:bg-emerald-500");
       label.textContent = "✓ 已複製原文";
-      showBanner(`已將 ${currentRecord.ticker || ""} 完整英文原文複製到剪貼簿，可直接貼上翻譯或整理重點。`, "success");
+      showBanner(`已複製 ${currentRecord.ticker || ""} 完整英文原文。`, "success");
 
       clearTimeout(copyResetTimer);
       copyResetTimer = setTimeout(() => {
         btn.classList.remove("bg-emerald-600", "hover:bg-emerald-500");
         btn.classList.add("bg-sky-600", "hover:bg-sky-500", "active:bg-sky-700");
         label.textContent = "複製原文";
+      }, 2500);
+    });
+
+    document.getElementById("copyPromptBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("copyPromptBtn");
+      const label = document.getElementById("copyPromptLabel");
+      const payload = buildPromptWithTranscript(currentRecord);
+      const ok = await copyTextWithFallback(payload);
+      if (!ok) {
+        showBanner("複製失敗，請手動選取文字複製。", "warn");
+        return;
+      }
+
+      btn.classList.remove("bg-indigo-600", "hover:bg-indigo-500", "active:bg-indigo-700");
+      btn.classList.add("bg-emerald-600", "hover:bg-emerald-500");
+      label.textContent = "✓ 已複製 Prompt＋原文";
+      showBanner(`已複製 ${currentRecord.ticker || ""} 的「重點整理 Prompt ＋ 英文原文」，直接貼進 AI 工具即可產出繁中摘要。`, "success");
+
+      clearTimeout(copyPromptResetTimer);
+      copyPromptResetTimer = setTimeout(() => {
+        btn.classList.remove("bg-emerald-600", "hover:bg-emerald-500");
+        btn.classList.add("bg-indigo-600", "hover:bg-indigo-500", "active:bg-indigo-700");
+        label.textContent = "複製＋摘要 Prompt";
       }, 2500);
     });
 
