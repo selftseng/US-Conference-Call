@@ -1,54 +1,77 @@
+import datetime
 import json
 import os
-import datetime
+import time
 from pathlib import Path
-import requests
+from deep_translator import GoogleTranslator
 from playwright.sync_api import sync_playwright
 
 OUTPUT_PATH = Path("data/earnings.json")
 SA_EMAIL = os.getenv("SA_EMAIL", "")
 SA_PASSWORD = os.getenv("SA_PASSWORD", "")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-TICKERS = [t.strip().upper() for t in os.getenv("TARGET_TICKERS", "AAPL,NVDA").split(",") if t.strip()]
+TICKERS = [
+    t.strip().upper()
+    for t in os.getenv("TARGET_TICKERS", "AAPL,NVDA,AVGO,MSFT,COST,TSLA").split(",")
+    if t.strip()
+]
 
 
-def translate_to_zh_tw(english_text: str) -> str:
-    """透過 Gemini API 將英文逐字稿段落翻譯為繁體中文（財經語境）"""
-    if not GEMINI_API_KEY or not english_text.strip():
+def translate_free_zh_tw(english_text: str) -> str:
+    """免金鑰呼叫 Google 翻譯（自動依段落切分，避免超過單次字數上限）"""
+    if not english_text.strip():
         return ""
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
-    prompt = (
-        "請將以下美股財報電話會議英文逐字稿翻譯成流暢的繁體中文（台灣財經用語），"
-        "保留發言人姓名與專有名詞（如 EPS、EBITDA、Guidance），不要加入額外說明：\n\n"
-        f"{english_text[:12000]}"
-    )
-    try:
-        resp = requests.post(
-            url,
-            json={"contents": [{"parts": [{"text": prompt}]}]},
-            timeout=60,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        return data["candidates"][0]["content"]["parts"][0]["text"]
-    except Exception as exc:
-        print(f"[警告] 翻譯失敗: {exc}")
-        return ""
+
+    translator = GoogleTranslator(source="en", target="zh-TW")
+    chunks = []
+    current = ""
+
+    for paragraph in english_text.split("\n\n"):
+        para = paragraph.strip()
+        if not para:
+            continue
+
+        # 單段若超過 4000 字元，強制切段避免觸發限制
+        while len(para) > 4000:
+            if current:
+                chunks.append(current)
+                current = ""
+            chunks.append(para[:4000])
+            para = para[4000:]
+
+        if len(current) + len(para) + 2 <= 4000:
+            current = f"{current}\n\n{para}".strip()
+        else:
+            if current:
+                chunks.append(current)
+            current = para
+
+    if current:
+        chunks.append(current)
+
+    translated_parts = []
+    for idx, chunk in enumerate(chunks, start=1):
+        try:
+            result = translator.translate(chunk)
+            translated_parts.append(result if result else chunk)
+            time.sleep(0.5)  # 適度停頓，降低觸發頻率限制的機率
+        except Exception as exc:
+            print(f"[警告] 第 {idx}/{len(chunks)} 段翻譯失敗，保留原文: {exc}")
+            translated_parts.append(chunk)
+
+    return "\n\n".join(translated_parts)
 
 
 def fetch_transcript_from_sa(page, ticker: str) -> dict | None:
-    """示範使用 Playwright 導航至 Seeking Alpha 逐字稿頁面"""
+    """使用 Playwright 導航至 Seeking Alpha 抓取最新一篇逐字稿並翻譯"""
     try:
         target_url = f"https://seekingalpha.com/symbol/{ticker}/earnings/transcripts"
         page.goto(target_url, wait_until="domcontentloaded", timeout=30000)
         page.wait_for_timeout(3000)
 
-        # 若遭遇機器人驗證頁面則跳過，避免中斷流程
         if "Access to this page has been denied" in page.content():
             print(f"[跳過] {ticker} 觸發 Seeking Alpha 防爬蟲驗證")
             return None
 
-        # 抓取最新一篇逐字稿連結
         first_link = page.locator("a[data-test-id='post-list-item-title']").first
         if first_link.count() == 0:
             print(f"[跳過] {ticker} 找不到逐字稿連結")
@@ -66,65 +89,13 @@ def fetch_transcript_from_sa(page, ticker: str) -> dict | None:
         if not raw_text:
             return None
 
+        print(f"[翻譯中] 開始翻譯 {ticker}：{title}（共 {len(raw_text)} 字元）")
+        zh_tw_text = translate_free_zh_tw(raw_text)
+
         return {
             "ticker": ticker,
             "title": title,
             "url": full_url,
             "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "english_text": raw_text,
-            "zh_tw_text": translate_to_zh_tw(raw_text),
-        }
-    except Exception as exc:
-        print(f"[錯誤] 抓取 {ticker} 失敗: {exc}")
-        return None
-
-
-def main():
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    existing = {}
-    if OUTPUT_PATH.exists():
-        try:
-            existing = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
-        except Exception:
-            existing = {}
-
-    results = existing.get("transcripts", {})
-
-    if SA_EMAIL and SA_PASSWORD:
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            context = browser.new_context(
-                user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-            )
-            page = context.new_page()
-
-            try:
-                # 前往登入頁面（不記錄憑證於硬碟或 log）
-                page.goto("https://seekingalpha.com/login", wait_until="domcontentloaded", timeout=30000)
-                page.fill("input[type='email']", SA_EMAIL)
-                page.fill("input[type='password']", SA_PASSWORD)
-                page.click("button[type='submit']")
-                page.wait_for_timeout(5000)
-
-                for ticker in TICKERS:
-                    item = fetch_transcript_from_sa(page, ticker)
-                    if item:
-                        results[ticker] = item
-                        print(f"[成功] 已更新 {ticker}")
-            finally:
-                # 嘗試清除瀏覽器狀態並關閉（等同登出並清除紀錄）
-                context.clear_cookies()
-                browser.close()
-    else:
-        print("[提示] 未設定 SA_EMAIL / SA_PASSWORD，跳過登入抓取步驟。")
-
-    payload = {
-        "last_updated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "transcripts": results,
-    }
-    OUTPUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[完成] 已寫入 {OUTPUT_PATH}")
-
-
-if __name__ == "__main__":
-    main()
+            "zh_tw_text
