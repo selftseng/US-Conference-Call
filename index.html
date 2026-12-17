@@ -33,6 +33,14 @@
     details > summary::-webkit-details-marker {
       display: none;
     }
+    /* 隱藏橫向點選 BAR 的捲軸，保留滑動操作 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 overflow-x-hidden min-h-screen">
@@ -76,7 +84,7 @@
     <!-- 狀態提示橫幅 -->
     <div id="statusBanner" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
 
-    <!-- 已收錄的逐字稿快選列 -->
+    <!-- 已收錄的逐字稿點選 BAR -->
     <section id="availableTickersSection" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
       <div class="flex items-center justify-between gap-2 mb-3">
         <h2 class="text-sm font-bold text-slate-800">已收錄的逐字稿</h2>
@@ -88,8 +96,13 @@
           重新整理
         </button>
       </div>
-      <div id="availableTickersList" class="flex flex-wrap gap-2">
-        <span class="text-xs text-slate-500">載入中...</span>
+      <div
+        id="availableTickersBar"
+        class="bg-slate-100 border border-slate-200 rounded-xl p-1.5 overflow-x-auto no-scrollbar"
+      >
+        <div id="availableTickersList" class="flex flex-nowrap items-center gap-1.5 min-w-max">
+          <span class="px-3 py-2 text-xs text-slate-500">載入中...</span>
+        </div>
       </div>
     </section>
 
@@ -642,19 +655,21 @@
       const container = document.getElementById("availableTickersList");
       const keys = Object.keys(jsonTranscripts).sort();
       if (keys.length === 0) {
-        container.innerHTML = '<span class="text-xs text-slate-500">目前尚未收錄逐字稿，請至 GitHub Actions 執行更新排程。</span>';
+        container.innerHTML = '<span class="px-3 py-2 text-xs text-slate-500">目前尚未收錄逐字稿，請至 GitHub Actions 執行更新排程。</span>';
         return;
       }
+
       container.innerHTML = keys.map((ticker) => {
         const isActive = currentRecord && currentRecord.ticker === ticker;
         const cls = isActive
-          ? "bg-slate-900 text-white border-slate-900"
-          : "bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100";
+          ? "bg-slate-900 text-white shadow-sm"
+          : "bg-transparent text-slate-700 hover:bg-white/80 hover:text-slate-900";
         return `
           <button
             type="button"
             data-ticker="${ticker}"
-            class="quick-ticker-btn min-h-[38px] px-3.5 rounded-lg border text-xs font-bold cursor-pointer transition ${cls}"
+            aria-pressed="${isActive ? "true" : "false"}"
+            class="quick-ticker-btn min-h-[38px] px-4 rounded-lg text-xs font-bold cursor-pointer transition whitespace-nowrap shrink-0 ${cls}"
           >
             ${ticker}
           </button>
@@ -664,6 +679,11 @@
       container.querySelectorAll(".quick-ticker-btn").forEach((btn) => {
         btn.addEventListener("click", () => selectTicker(btn.dataset.ticker));
       });
+
+      const activeBtn = container.querySelector('[aria-pressed="true"]');
+      if (activeBtn) {
+        activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
     }
 
     function applyHighlight(text, keyword) {
