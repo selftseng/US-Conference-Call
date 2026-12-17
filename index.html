@@ -1,1242 +1,494 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Earnings Call Transcript 抓取與繁中翻譯工具</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Google Fonts: Inter & Noto Sans TC -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        slate: {
-                            850: '#151e2e',
-                            900: '#0f172a',
-                            950: '#020617',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* 自訂捲軸樣式 */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        .highlight-match {
-            background-color: #fef08a;
-            color: #854d0e;
-            padding: 0 2px;
-            border-radius: 3px;
-            font-weight: 600;
-        }
-        .fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美股財報電話會議逐字稿與繁中翻譯平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    .transcript-text {
+      font-size: 15.5px;
+      line-height: 1.85;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    @media (min-width: 768px) {
+      .transcript-text {
+        font-size: 16px;
+        line-height: 1.85;
+      }
+    }
+    mark.hl {
+      background-color: #fde047;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col overflow-x-hidden">
-
-    <!-- 頂部狀態與架構說明橫幅 -->
-    <div class="bg-slate-900 text-slate-200 text-xs sm:text-sm py-2.5 px-4 border-b border-slate-800">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-            <div class="flex items-start sm:items-center gap-2">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0 mt-0.5 sm:mt-0">
-                    前端模擬模式
-                </span>
-                <span class="text-slate-300 leading-snug">
-                    目前為純前端示範與模擬介面（無後端伺服器），實際連線 Seeking Alpha 需透過安全代理服務存取。
-                </span>
-            </div>
-            <div class="flex items-center gap-3 text-slate-400 text-xs shrink-0">
-                <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> 基準日：2026-12-17</span>
-                <span class="flex items-center gap-1 text-emerald-400"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> 零憑證儲存</span>
-            </div>
+<body class="bg-slate-50 text-slate-900 overflow-x-hidden min-h-screen">
+  <!-- 頂部導覽與搜尋列 -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">美股財報電話會議逐字稿平台</h1>
+            <span id="dataSourceBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30">
+              正在讀取 JSON...
+            </span>
+          </div>
+          <p id="lastUpdatedText" class="text-xs text-slate-400 mt-1">
+            資料來源：data/earnings.json（自動同步排程）
+          </p>
         </div>
+
+        <form id="tickerSearchForm" class="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
+          <input
+            id="tickerInput"
+            type="text"
+            placeholder="輸入美股代號（如 AAPL、NVDA）"
+            autocomplete="off"
+            class="min-h-[44px] w-full sm:w-64 px-3.5 rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 uppercase"
+          />
+          <button
+            type="submit"
+            class="min-h-[44px] px-5 rounded-lg bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-sm font-semibold transition cursor-pointer shrink-0"
+          >
+            讀取逐字稿
+          </button>
+        </form>
+      </div>
     </div>
+  </header>
 
-    <!-- 主導覽列與美股代號搜尋列 -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4">
-                <!-- 品牌標題 -->
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-900 to-blue-800 flex items-center justify-center text-white shadow-md shrink-0">
-                        <i data-lucide="file-text" class="w-5 h-5"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">
-                            Earnings Call Transcript 抓取與繁中翻譯工具
-                        </h1>
-                        <p class="text-xs text-slate-500 mt-0.5">資料來源：Seeking Alpha · 一次性登入安全抓取</p>
-                    </div>
-                </div>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- 安全性 / 狀態提示橫幅 -->
+    <div id="statusBanner" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
 
-                <!-- 美股代號搜尋列（手機與平板全寬堆疊，觸控友善高度） -->
-                <form id="tickerSearchForm" class="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-slate-100 rounded-xl p-1.5 border border-slate-200 focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-500 transition-all">
-                    <div class="flex items-center flex-1 px-2 min-h-[40px]">
-                        <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2 shrink-0"></i>
-                        <input
-                            type="text"
-                            id="tickerInput"
-                            placeholder="輸入美股代號 (如 AAPL, NVDA, AVGO...)"
-                            class="bg-transparent border-none outline-none text-sm font-semibold uppercase text-slate-900 placeholder:normal-case placeholder:font-normal placeholder:text-slate-400 w-full sm:w-64 py-1"
-                            autocomplete="off"
-                        />
-                    </div>
-                    <button
-                        type="submit"
-                        class="min-h-[44px] bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm"
-                    >
-                        <i data-lucide="download-cloud" class="w-4 h-4"></i>
-                        <span>查詢最近一次電話會議</span>
-                    </button>
-                </form>
-            </div>
+    <!-- 已載入自動更新的股票快選列 -->
+    <section id="availableTickersSection" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm font-bold text-slate-800">JSON 已收錄的逐字稿</h2>
+        <button
+          id="reloadJsonBtn"
+          type="button"
+          class="min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
+        >
+          重新整理 JSON
+        </button>
+      </div>
+      <div id="availableTickersList" class="flex flex-wrap gap-2">
+        <span class="text-xs text-slate-500">載入中...</span>
+      </div>
+    </section>
+
+    <!-- 雙欄電話會議時程表 -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800">上一週已召開的電話會議</h2>
+          <span class="text-xs text-slate-500">點擊直接讀取</span>
         </div>
-    </header>
+        <div id="pastCallsList" class="divide-y divide-slate-100"></div>
+      </div>
 
-    <!-- 主內容區 -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6 flex-1 w-full">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800">未來一週即將召開的會議</h2>
+          <span class="text-xs text-slate-500">美東 / 台灣時間</span>
+        </div>
+        <div id="upcomingCallsList" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
 
-        <!-- 雙欄電話會議時程表（手機/平板自動單欄堆疊，桌機雙欄並排） -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-            <!-- 左欄：上一週已完成的電話會議 -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <h2 class="text-sm sm:text-base font-bold text-slate-900">上一週已完成的電話會議</h2>
-                            <p class="text-xs text-slate-500">2026/12/07 – 12/11（點擊任一筆登入抓取）</p>
-                        </div>
-                    </div>
-                    <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
-                        可抓取全文
-                    </span>
-                </div>
-                <div id="pastMeetingsList" class="divide-y divide-slate-100 max-h-[360px] overflow-y-auto">
-                    <!-- 由 JS 動態渲染 -->
-                </div>
+    <!-- 逐字稿與繁中翻譯閱讀區 -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- 工具列 -->
+      <div class="p-4 border-b border-slate-200 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="currentTickerBadge" class="px-2.5 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">-</span>
+              <span id="currentSourceType" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs">尚未載入</span>
             </div>
-
-            <!-- 右欄：未來一週即將召開的電話會議 -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
-                            <i data-lucide="calendar-clock" class="w-4 h-4"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <h2 class="text-sm sm:text-base font-bold text-slate-900">未來一週即將召開的電話會議</h2>
-                            <p class="text-xs text-slate-500">2026/12/18 – 12/24（美東 / 台灣時間）</p>
-                        </div>
-                    </div>
-                    <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
-                        排程中
-                    </span>
-                </div>
-                <div id="upcomingMeetingsList" class="divide-y divide-slate-100 max-h-[360px] overflow-y-auto">
-                    <!-- 由 JS 動態渲染 -->
-                </div>
+            <h2 id="transcriptTitle" class="text-base sm:text-lg font-bold text-slate-900 mt-1.5">
+              請選擇一檔美股或於上方輸入代號
+            </h2>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-1">
+              <span id="transcriptFetchedAt"></span>
+              <a id="transcriptSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-sky-600 hover:underline font-medium">
+                開啟 Seeking Alpha 原文連結 ↗
+              </a>
             </div>
-        </section>
+          </div>
 
-        <!-- 安全提示橫幅：已自動登出並清除帳密後顯示 -->
-        <div id="logoutSecurityBanner" class="hidden fade-in bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-start sm:items-center justify-between gap-3 shadow-sm">
-            <div class="flex items-start sm:items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
-                    <i data-lucide="shield-check" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h3 class="text-sm font-bold text-emerald-900">已自動登出，暫存憑證已完全清除</h3>
-                    <p id="logoutBannerDetail" class="text-xs text-emerald-700 mt-0.5 leading-relaxed">
-                        臨時 Session 已關閉，所有記憶體變數與表單欄位皆已歸零，未寫入 localStorage、sessionStorage 或 Cookie。
-                    </p>
-                </div>
-            </div>
-            <button onclick="document.getElementById('logoutSecurityBanner').classList.add('hidden')" class="text-emerald-600 hover:text-emerald-800 p-2 rounded-lg hover:bg-emerald-100/60 shrink-0">
-                <i data-lucide="x" class="w-4 h-4"></i>
+          <div class="flex flex-wrap gap-2">
+            <button id="copyEnBtn" type="button" class="min-h-[40px] px-3.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer">
+              複製原文
             </button>
+            <button id="copyZhBtn" type="button" class="min-h-[40px] px-3.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer">
+              複製繁中
+            </button>
+          </div>
         </div>
 
-        <!-- 下方完整電話會議文本區與繁體中文翻譯區 -->
-        <section id="transcriptSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <!-- 文本標頭資訊 -->
-            <div class="px-4 sm:px-6 py-5 border-b border-slate-200 bg-gradient-to-r from-slate-50 via-white to-slate-50">
-                <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                    <div class="space-y-2 min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span id="currentTickerBadge" class="px-2.5 py-1 rounded-md bg-slate-900 text-white font-mono text-xs font-bold tracking-wider">
-                                NVDA
-                            </span>
-                            <span id="currentQuarterBadge" class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">
-                                FY2027 Q3
-                            </span>
-                            <span id="currentDateBadge" class="flex items-center gap-1 text-xs text-slate-500 font-medium">
-                                <i data-lucide="calendar" class="w-3.5 h-3.5"></i> 2026-12-09
-                            </span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-medium">
-                                來源：Seeking Alpha
-                            </span>
-                        </div>
-                        <h2 id="currentCompanyName" class="text-lg sm:text-2xl font-bold text-slate-900 leading-snug">
-                            NVIDIA Corporation 財報電話會議逐字稿
-                        </h2>
-                        <!-- 與會者名單 -->
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-1.5 text-xs text-slate-600 pt-1">
-                            <div class="flex items-start gap-1.5">
-                                <i data-lucide="users" class="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0"></i>
-                                <span><strong class="text-slate-700">管理層：</strong><span id="currentExecutives">Jensen Huang (CEO), Colette Kress (CFO)</span></span>
-                            </div>
-                            <div class="flex items-start gap-1.5">
-                                <i data-lucide="mic" class="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0"></i>
-                                <span><strong class="text-slate-700">提問分析師：</strong><span id="currentAnalysts">Stacy Rasgon (Bernstein), Vivek Arya (BofA), Toshiya Hari (Goldman Sachs)</span></span>
-                            </div>
-                        </div>
-                    </div>
+        <!-- 關鍵字搜尋與顯示模式切換 -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="閱讀模式">
+            <button data-mode="split" class="mode-btn min-h-[40px] px-3.5 rounded-lg text-xs font-semibold border cursor-pointer hidden md:inline-flex items-center">
+              雙欄對照
+            </button>
+            <button data-mode="stack" class="mode-btn min-h-[40px] px-3.5 rounded-lg text-xs font-semibold border cursor-pointer">
+              上下對照
+            </button>
+            <button data-mode="zh" class="mode-btn min-h-[40px] px-3.5 rounded-lg text-xs font-semibold border cursor-pointer">
+              僅看繁體中文
+            </button>
+            <button data-mode="en" class="mode-btn min-h-[40px] px-3.5 rounded-lg text-xs font-semibold border cursor-pointer">
+              僅看英文原文
+            </button>
+          </div>
 
-                    <!-- 功能操作按鈕群（手機/平板自動換行且維持 44px 易點擊高度） -->
-                    <div class="flex flex-wrap items-center gap-2 shrink-0">
-                        <button
-                            id="translateBtn"
-                            onclick="triggerAITranslation()"
-                            class="min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-all shadow-sm whitespace-nowrap"
-                        >
-                            <i data-lucide="languages" class="w-4 h-4"></i>
-                            <span>一鍵翻譯成繁體中文</span>
-                        </button>
-                        <button
-                            onclick="copyTranscript('en')"
-                            class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-medium transition-colors whitespace-nowrap"
-                        >
-                            <i data-lucide="copy" class="w-4 h-4"></i>
-                            <span>複製原文</span>
-                        </button>
-                        <button
-                            onclick="copyTranscript('zh')"
-                            class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-medium transition-colors whitespace-nowrap"
-                        >
-                            <i data-lucide="copy-check" class="w-4 h-4"></i>
-                            <span>複製譯文</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 工具列：關鍵字搜尋篩選 & 響應式版面切換 -->
-                <div class="mt-5 pt-4 border-t border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
-                        <div class="relative flex-1 max-w-full lg:max-w-md">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input
-                                type="text"
-                                id="keywordFilterInput"
-                                oninput="renderTranscript()"
-                                placeholder="搜尋段落關鍵字 (如 revenue, margin, guidance, AI)..."
-                                class="w-full min-h-[42px] pl-9 pr-9 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
-                            />
-                            <button
-                                id="clearSearchBtn"
-                                onclick="document.getElementById('keywordFilterInput').value=''; renderTranscript();"
-                                class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600"
-                            >
-                                <i data-lucide="x" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-
-                        <!-- 快速關鍵字標籤 -->
-                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                            <span class="text-slate-400 mr-0.5">快速篩選：</span>
-                            <button onclick="setKeyword('revenue')" class="px-2.5 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors">revenue</button>
-                            <button onclick="setKeyword('margin')" class="px-2.5 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors">margin</button>
-                            <button onclick="setKeyword('guidance')" class="px-2.5 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors">guidance</button>
-                            <button onclick="setKeyword('AI')" class="px-2.5 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors">AI</button>
-                        </div>
-                    </div>
-
-                    <!-- 手機 / 平板：原文與繁中分頁切換 -->
-                    <div class="flex lg:hidden items-center bg-slate-100 p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
-                        <button
-                            id="mobileTabZh"
-                            onclick="setMobileTab('zh')"
-                            class="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition-all"
-                        >
-                            繁體中文
-                        </button>
-                        <button
-                            id="mobileTabEn"
-                            onclick="setMobileTab('en')"
-                            class="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all"
-                        >
-                            英文原文
-                        </button>
-                        <button
-                            id="mobileTabBoth"
-                            onclick="setMobileTab('both')"
-                            class="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all"
-                        >
-                            上下對照
-                        </button>
-                    </div>
-
-                    <!-- 桌機：雙欄對照 / 上下排版切換 -->
-                    <div class="hidden lg:inline-flex bg-slate-100 p-1 rounded-lg border border-slate-200 shrink-0">
-                        <button
-                            id="layoutSideBySide"
-                            onclick="setLayout('side')"
-                            class="px-3 py-1.5 rounded-md text-xs font-medium bg-white text-slate-900 shadow-sm flex items-center gap-1.5 transition-all"
-                        >
-                            <i data-lucide="columns-2" class="w-3.5 h-3.5"></i> 雙欄對照
-                        </button>
-                        <button
-                            id="layoutStacked"
-                            onclick="setLayout('stacked')"
-                            class="px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition-all"
-                        >
-                            <i data-lucide="rows-2" class="w-3.5 h-3.5"></i> 上下排版
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 雙欄 / 上下排版 內容容器 -->
-            <div id="transcriptGrid" class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-                <!-- 區段 A：完整英文電話會議文本 -->
-                <div id="enPanel" class="flex flex-col bg-white">
-                    <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between sticky top-0">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-slate-800"></span>
-                            <h3 class="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wide">
-                                英文電話會議文本 (English)
-                            </h3>
-                        </div>
-                        <span id="enCountBadge" class="text-[11px] font-mono text-slate-500">0 段落</span>
-                    </div>
-                    <div id="enTranscriptBody" class="px-4 sm:px-6 py-5 sm:py-6 space-y-6 text-[15px] sm:text-base leading-[1.8] text-slate-700 lg:max-h-[720px] lg:overflow-y-auto">
-                        <!-- JS 動態渲染 -->
-                    </div>
-                </div>
-
-                <!-- 區段 B：繁體中文翻譯 -->
-                <div id="zhPanel" class="flex flex-col bg-slate-50/40">
-                    <div class="px-4 sm:px-5 py-3 bg-indigo-50/60 border-b border-indigo-100 flex items-center justify-between sticky top-0">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                            <h3 class="text-xs sm:text-sm font-bold text-indigo-950 tracking-wide">
-                                繁體中文翻譯 (Traditional Chinese)
-                            </h3>
-                        </div>
-                        <span id="translationStatusBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
-                            已就緒
-                        </span>
-                    </div>
-                    <div id="zhTranscriptBody" class="px-4 sm:px-6 py-5 sm:py-6 space-y-6 text-[15px] sm:text-base leading-[1.85] text-slate-800 lg:max-h-[720px] lg:overflow-y-auto">
-                        <!-- JS 動態渲染 -->
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- 頁尾 -->
-    <footer class="bg-white border-t border-slate-200 py-5 px-4 mt-10">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 text-center sm:text-left">
-            <p>© 2026 美股財報電話會議文本抓取與翻譯平台 · 僅供研究與介面示範使用</p>
-            <p>安全設計：所有輸入憑證僅於單次生命週期內使用，絕不持久化保存</p>
+          <div class="flex items-center gap-2 w-full md:w-72">
+            <input
+              id="highlightInput"
+              type="text"
+              placeholder="內文搜尋高亮（如 margin、AI）"
+              autocomplete="off"
+              class="min-h-[40px] w-full px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+            <span id="matchCount" class="text-xs text-slate-500 shrink-0 w-12 text-right"></span>
+          </div>
         </div>
-    </footer>
+      </div>
 
-    <!-- Modal: Seeking Alpha 一次性登入驗證彈窗 (手機版保留邊距並支援內部捲動) -->
-    <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden fade-in my-auto">
-            <!-- Modal Header -->
-            <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center border border-amber-500/30 shrink-0">
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-bold">Seeking Alpha 一次性登入驗證</h3>
-                        <p class="text-[11px] text-slate-300">目標標的：<span id="modalTargetTicker" class="font-mono font-bold text-amber-300">NVDA</span></p>
-                    </div>
-                </div>
-                <button onclick="closeLoginModal()" id="closeLoginModalBtn" class="text-slate-400 hover:text-white p-1.5 rounded-lg transition-colors">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- 登入表單狀態 -->
-            <div id="loginFormContainer" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
-                <!-- 安全提示 -->
-                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-start gap-2.5">
-                    <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0"></i>
-                    <p class="text-xs text-emerald-800 leading-relaxed">
-                        <strong>安全承諾：</strong>不會儲存任何帳號密碼至 <code class="font-mono bg-emerald-100 px-1 rounded">localStorage</code> / <code class="font-mono bg-emerald-100 px-1 rounded">sessionStorage</code> / <code class="font-mono bg-emerald-100 px-1 rounded">cookie</code>；抓取完畢後自動執行登出並立即清除記憶體中的帳密。
-                    </p>
-                </div>
-
-                <form id="ephemeralLoginForm" autocomplete="off" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Seeking Alpha 帳號 (Email)</label>
-                        <div class="relative">
-                            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input
-                                type="email"
-                                id="saEmail"
-                                required
-                                autocomplete="off"
-                                placeholder="investor@example.com"
-                                class="w-full min-h-[44px] pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
-                            />
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">密碼 (Password)</label>
-                        <div class="relative">
-                            <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input
-                                type="password"
-                                id="saPassword"
-                                required
-                                autocomplete="off"
-                                placeholder="輸入您的密碼（抓取後立即銷毀）"
-                                class="w-full min-h-[44px] pl-9 pr-11 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
-                            />
-                            <button
-                                type="button"
-                                onclick="togglePasswordVisibility()"
-                                class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600"
-                            >
-                                <i id="pwEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="pt-2 flex items-center gap-2.5">
-                        <button
-                            type="button"
-                            onclick="closeLoginModal()"
-                            class="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
-                        >
-                            取消
-                        </button>
-                        <button
-                            type="submit"
-                            class="flex-[2] min-h-[44px] py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors shadow-sm flex items-center justify-center gap-2"
-                        >
-                            <i data-lucide="shield-check" class="w-4 h-4"></i>
-                            <span>登入並抓取</span>
-                        </button>
-                    </div>
-                </form>
-                <p class="text-[11px] text-center text-slate-400">
-                    模擬模式提示：您可輸入任意 Email 格式與密碼體驗完整安全流程。
-                </p>
-            </div>
-
-            <!-- 進度動畫狀態 -->
-            <div id="loginProgressContainer" class="hidden p-5 sm:p-6 space-y-5 overflow-y-auto">
-                <div class="text-center space-y-1">
-                    <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2">
-                        <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
-                    </div>
-                    <h4 class="text-sm font-bold text-slate-900">正在安全執行抓取流程...</h4>
-                    <p class="text-xs text-slate-500">請勿關閉視窗，完成後將自動登出</p>
-                </div>
-
-                <div class="space-y-3 text-xs">
-                    <div id="step1" class="flex items-center gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 transition-all">
-                        <span class="step-icon w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
-                        <span>1. 建立臨時 Session 並模擬登入 Seeking Alpha...</span>
-                    </div>
-                    <div id="step2" class="flex items-center gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 transition-all">
-                        <span class="step-icon w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
-                        <span>2. 定位目標美股代號與最新財報電話會議頁面...</span>
-                    </div>
-                    <div id="step3" class="flex items-center gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 transition-all">
-                        <span class="step-icon w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
-                        <span>3. 擷取完整電話會議逐字稿...</span>
-                    </div>
-                    <div id="step4" class="flex items-center gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 transition-all">
-                        <span class="step-icon w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
-                        <span>4. 自動登出 Seeking Alpha 並銷毀帳密與暫存 Cookie...</span>
-                    </div>
-                </div>
-            </div>
+      <!-- 內文容器 -->
+      <div id="transcriptGrid" class="grid grid-cols-1 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+        <div id="zhPane" class="p-4 sm:p-6">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-3">繁體中文翻譯</h3>
+          <div id="zhContent" class="transcript-text text-slate-800"></div>
         </div>
-    </div>
+        <div id="enPane" class="p-4 sm:p-6 bg-slate-50/50">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">英文原文 (English Transcript)</h3>
+          <div id="enContent" class="transcript-text text-slate-700"></div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-    <!-- Toast 通知容器 -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <script>
+    const PAST_CALLS = [
+      { ticker: "AVGO", company: "Broadcom Inc.", quarter: "Q4 FY2026", date: "2026-12-10" },
+      { ticker: "COST", company: "Costco Wholesale", quarter: "Q1 FY2027", date: "2026-12-10" },
+      { ticker: "ORCL", company: "Oracle Corp.", quarter: "Q2 FY2027", date: "2026-12-09" },
+      { ticker: "ADBE", company: "Adobe Inc.", quarter: "Q4 FY2026", date: "2026-12-11" }
+    ];
 
-    <!-- JavaScript 邏輯 -->
-    <script>
-        // 1. 基準日期 2026-12-17 電話會議時程表資料
-        const pastMeetings = [
-            {
-                ticker: "NVDA",
-                name: "NVIDIA Corporation",
-                date: "2026-12-09",
-                quarter: "FY2027 Q3",
-                status: "已完成"
-            },
-            {
-                ticker: "AVGO",
-                name: "Broadcom Inc.",
-                date: "2026-12-10",
-                quarter: "FY2026 Q4",
-                status: "已完成"
-            },
-            {
-                ticker: "COST",
-                name: "Costco Wholesale Corp.",
-                date: "2026-12-10",
-                quarter: "FY2027 Q1",
-                status: "已完成"
-            },
-            {
-                ticker: "ORCL",
-                name: "Oracle Corporation",
-                date: "2026-12-08",
-                quarter: "FY2027 Q2",
-                status: "已完成"
-            },
-            {
-                ticker: "ADBE",
-                name: "Adobe Inc.",
-                date: "2026-12-11",
-                quarter: "FY2026 Q4",
-                status: "已完成"
-            }
-        ];
+    const UPCOMING_CALLS = [
+      { ticker: "MU", company: "Micron Technology", quarter: "Q1 FY2027", time: "2026-12-18 16:30 ET（台灣 12/19 05:30）" },
+      { ticker: "NKE", company: "Nike Inc.", quarter: "Q2 FY2027", time: "2026-12-19 16:15 ET（台灣 12/20 05:15）" },
+      { ticker: "FDX", company: "FedEx Corp.", quarter: "Q2 FY2027", time: "2026-12-19 17:00 ET（台灣 12/20 06:00）" },
+      { ticker: "ACN", company: "Accenture plc", quarter: "Q1 FY2027", time: "2026-12-18 08:00 ET（台灣 12/18 21:00）" }
+    ];
 
-        const upcomingMeetings = [
-            {
-                ticker: "MU",
-                name: "Micron Technology, Inc.",
-                date: "2026-12-18",
-                timeEST: "16:30 EST",
-                timeTST: "12/19 05:30 台灣時間",
-                quarter: "FY2027 Q1"
-            },
-            {
-                ticker: "NKE",
-                name: "NIKE, Inc.",
-                date: "2026-12-19",
-                timeEST: "17:00 EST",
-                timeTST: "12/20 06:00 台灣時間",
-                quarter: "FY2027 Q2"
-            },
-            {
-                ticker: "FDX",
-                name: "FedEx Corporation",
-                date: "2026-12-21",
-                timeEST: "17:30 EST",
-                timeTST: "12/22 06:30 台灣時間",
-                quarter: "FY2027 Q2"
-            },
-            {
-                ticker: "CCL",
-                name: "Carnival Corporation",
-                date: "2026-12-22",
-                timeEST: "10:00 EST",
-                timeTST: "12/22 23:00 台灣時間",
-                quarter: "FY2026 Q4"
-            },
-            {
-                ticker: "KMX",
-                name: "CarMax, Inc.",
-                date: "2026-12-23",
-                timeEST: "09:00 EST",
-                timeTST: "12/23 22:00 台灣時間",
-                quarter: "FY2027 Q3"
-            }
-        ];
+    const FALLBACK_SAMPLE = {
+      ticker: "DEMO",
+      title: "尚無已抓取的真實資料（此為版面預覽範例）",
+      url: "",
+      fetched_at: null,
+      english_text:
+        "Operator: Good afternoon, and welcome to the quarterly earnings conference call.\n\n" +
+        "CEO: Thank you for joining us today. We delivered strong revenue growth driven by sustained AI infrastructure demand and disciplined operating margin expansion.\n\n" +
+        "CFO: Looking ahead, our guidance reflects continued capital expenditure investments while maintaining healthy free cash flow generation.",
+      zh_tw_text:
+        "主持人：午安，歡迎參加本季度財報電話會議。\n\n" +
+        "執行長：感謝各位今天與會。在持續強勁的 AI 基礎建設需求與審慎的營業利益率擴張帶動下，我們繳出了穩健的營收成長。\n\n" +
+        "財務長：展望未來，我們的財測反映持續性的資本支出投資，同時維持健康的自由現金流表現。"
+    };
 
-        // 2. 豐富的示範逐字稿資料庫（含英文原文與繁體中文翻譯）
-        const transcriptsDB = {
-            "NVDA": {
-                name: "NVIDIA Corporation",
-                ticker: "NVDA",
-                quarter: "FY2027 Q3",
-                date: "2026-12-09",
-                executives: "Jensen Huang (CEO), Colette Kress (CFO), Stewart Stecker (IR)",
-                analysts: "Stacy Rasgon (Bernstein), Vivek Arya (BofA), Toshiya Hari (Goldman Sachs)",
-                segments: [
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Colette Kress",
-                        role: "Executive Vice President & CFO",
-                        en: "Good afternoon, everyone, and welcome to NVIDIA's third quarter fiscal 2027 conference call. We delivered another record quarter with total revenue of $38.4 billion, up 14% sequentially and 52% year-over-year, well above our guidance range. Data Center revenue reached $34.1 billion, driven by accelerating global deployment of our next-generation Blackwell Ultra and Rubin AI infrastructure platforms.",
-                        zh: "大家午安，歡迎參加 NVIDIA 2027 財年第三季財報電話會議。我們再次繳出創紀錄的季度表現，總營收達 384 億美元，季增 14%、年增 52%，遠高於我們的財測區間。資料中心營收達到 341 億美元，主要受惠於全球加速部署我們新一代的 Blackwell Ultra 與 Rubin AI 基礎設施平台。"
-                    },
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Colette Kress",
-                        role: "Executive Vice President & CFO",
-                        en: "GAAP gross margin for the quarter was 74.8%, and non-GAAP gross margin was 75.2%, reflecting strong product mix as sovereign AI and enterprise AI factories scale. Looking ahead to Q4, we expect total revenue to be $41.5 billion, plus or minus 2%. Non-GAAP gross margin is expected to remain in the mid-70s range at approximately 74.5% as we continue ramping high-volume rack-scale systems.",
-                        zh: "本季 GAAP 毛利率為 74.8%，非 GAAP 毛利率為 75.2%，反映出隨著主權 AI 與企業級 AI 工廠規模擴大，產品組合表現強勁。展望第四季，我們預期總營收將達 415 億美元（正負 2%）。隨著我們持續拉升高容量機櫃級系統的產量，非 GAAP 毛利率預計維持在 70% 中段區間，約為 74.5%。"
-                    },
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Jensen Huang",
-                        role: "Founder & CEO",
-                        en: "The transition to accelerated computing and agentic AI is now well underway across every industry. Reasoning models require orders of magnitude more compute than previous generations, driving unprecedented demand for inference tokens. Our full-stack software ecosystem, including CUDA and NIM microservices, ensures customers achieve the lowest total cost of ownership per token.",
-                        zh: "轉向加速運算與代理型 AI（Agentic AI）的浪潮已在全球各行各業全面展開。推理模型所需的算力比前幾代高出數個數量級，帶動了對推理 Token 前所未有的需求。我們包含 CUDA 與 NIM 微服務在內的全端軟體生態系，確保客戶能夠實現最低的每 Token 總體擁有成本。"
-                    },
-                    {
-                        section: "Q&A",
-                        speaker: "Stacy Rasgon",
-                        role: "Analyst, Bernstein Research",
-                        en: "Thanks for taking my question. Could you talk about supply constraints for the upcoming quarters and whether HBM4 packaging capacity is currently the primary bottleneck for your guidance?",
-                        zh: "感謝接受我的提問。能否談談接下來幾季的供應鏈限制，以及 HBM4 封裝產能目前是否為影響您財測的主要瓶頸？"
-                    },
-                    {
-                        section: "Q&A",
-                        speaker: "Jensen Huang",
-                        role: "Founder & CEO",
-                        en: "We are working closely with our foundry and memory partners, and supply is improving steadily every single quarter. Demand still exceeds supply for our flagship systems, which gives us strong visibility well into fiscal 2028. Both CoWoS and HBM supply are expanding on schedule to support our customer roadmap.",
-                        zh: "我們正與晶圓代工及記憶體合作夥伴密切合作，供應情況每季都在穩步改善。我們旗艦系統的需求仍然大於供給，這讓我們對 2028 財年擁有高度的訂單能見度。CoWoS 與 HBM 的供應均按計畫擴張，以支持客戶的產品藍圖。"
-                    }
-                ]
-            },
-            "AVGO": {
-                name: "Broadcom Inc.",
-                ticker: "AVGO",
-                quarter: "FY2026 Q4",
-                date: "2026-12-10",
-                executives: "Hock Tan (President & CEO), Kirsten Spears (CFO)",
-                analysts: "Vivek Arya (BofA), Timothy Arcuri (UBS), Harlan Sur (JPMorgan)",
-                segments: [
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Hock Tan",
-                        role: "President & CEO",
-                        en: "Good afternoon, everyone. We closed fiscal 2026 on a very strong note. Consolidated revenue for Q4 was $15.8 billion, up 28% year-over-year. Our AI revenue—comprising custom XPUs and Ethernet networking switches—surged 72% year-over-year to $4.9 billion, ahead of our prior guidance.",
-                        zh: "大家午安。我們以非常強勁的表現結束了 2026 財年。第四季合併營收為 158 億美元，年增 28%。我們的 AI 營收（涵蓋客製化 XPU 與乙太網路交換器晶片）年增 72% 至 49 億美元，優於我們先前的財測。"
-                    },
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Kirsten Spears",
-                        role: "Chief Financial Officer",
-                        en: "Consolidated gross margin was 77.1% of revenue, reflecting higher mix of infrastructure software and custom silicon efficiency. Operating income grew 34% year-over-year, generating $6.2 billion in free cash flow. For Q1 FY2027, we guide revenue to approximately $16.4 billion with adjusted EBITDA margin around 65%.",
-                        zh: "合併毛利率占營收的 77.1%，反映了基礎設施軟體佔比提高以及客製化晶片的效率提升。營業利益年增 34%，創造了 62 億美元的自由現金流。對於 2027 財年第一季，我們預期營收約為 164 億美元，調整後 EBITDA 利潤率約為 65%。"
-                    },
-                    {
-                        section: "Q&A",
-                        speaker: "Harlan Sur",
-                        role: "Analyst, JPMorgan",
-                        en: "Hock, you mentioned expanding engagements with hyperscale customers on next-generation 3nm and 2nm custom AI accelerators. How should we think about the revenue contribution from these new wins over the next 12 to 18 months?",
-                        zh: "Hock，您提到正在擴大與超大規模雲端客戶在新一代 3 奈米與 2 奈米客製化 AI 加速器的合作。我們該如何評估這些新訂單在未來 12 到 18 個月的營收貢獻？"
-                    },
-                    {
-                        section: "Q&A",
-                        speaker: "Hock Tan",
-                        role: "President & CEO",
-                        en: "Our top three hyperscale partners are scaling multi-year clusters that will deploy over one million XPUs each. Networking attach rates remain exceptionally high as Tomahawk Ethernet fabrics become the standard for AI back-end clusters.",
-                        zh: "我們前三大超大規模雲端合作夥伴正在擴建多年期叢集，每個叢集將部署超過一百萬顆 XPU。隨著 Tomahawk 乙太網路架構成為 AI 後端叢集的標準，網路晶片的搭配率持續保持在極高水準。"
-                    }
-                ]
-            },
-            "COST": {
-                name: "Costco Wholesale Corp.",
-                ticker: "COST",
-                quarter: "FY2027 Q1",
-                date: "2026-12-10",
-                executives: "Ron Vachris (CEO), Gary Millerchip (CFO)",
-                analysts: "Simeon Gutman (Morgan Stanley), Greg Melich (Evercore ISI)",
-                segments: [
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Gary Millerchip",
-                        role: "Executive Vice President & CFO",
-                        en: "Good afternoon, everyone. For the first quarter of fiscal 2027, net sales increased 7.8% to $65.4 billion. Comparable sales excluding gas and foreign exchange were up 6.9%, led by strong traffic growth of 5.1% globally and steady digital engagement.",
-                        zh: "大家午安。在 2027 財年第一季，我們的淨銷售額成長 7.8% 至 654 億美元。扣除汽油價格與匯率影響後的同店銷售額成長 6.9%，主要受惠於全球客流量強勁成長 5.1% 以及穩健的數位通路互動。"
-                    },
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Gary Millerchip",
-                        role: "Executive Vice President & CFO",
-                        en: "Membership fee income reached $1.28 billion, up 9.2% year-over-year, with renewal rates remaining near all-time highs at 92.8% in the US and Canada. Core merchandise gross margin expanded 12 basis points driven by private label Kirkland Signature strength.",
-                        zh: "會員費收入達到 12.8 億美元，年增 9.2%，美加地區的續卡率維持在接近歷史高點的 92.8%。在自有品牌 Kirkland Signature 強勁表現的帶動下，核心商品毛利率提升了 12 個基點。"
-                    },
-                    {
-                        section: "Q&A",
-                        speaker: "Simeon Gutman",
-                        role: "Analyst, Morgan Stanley",
-                        en: "Could you share your perspective on consumer spending behavior heading into the peak holiday season, particularly in discretionary categories like electronics and home goods?",
-                        zh: "能否分享您對進入假日購物旺季前的消費者支出行為看法，特別是在電子產品與家居用品等非必需消費品類別？"
-                    },
-                    {
-                        section: "Q&A",
-                        speaker: "Ron Vachris",
-                        role: "Chief Executive Officer",
-                        en: "Members remain very value-conscious, and when we deliver compelling quality and price on big-ticket items, demand responds immediately. We are seeing encouraging momentum in appliances, gold bullion, and seasonal apparel.",
-                        zh: "會員們依然非常重視性價比，當我們在高單價商品上提供具吸引力的品質與價格時，需求就會立即湧現。我們在家電、金條以及季節性服飾方面都看到了令人鼓舞的動能。"
-                    }
-                ]
-            },
-            "AAPL": {
-                name: "Apple Inc.",
-                ticker: "AAPL",
-                quarter: "FY2026 Q4",
-                date: "2026-10-29",
-                executives: "Tim Cook (CEO), Kevan Parekh (CFO)",
-                analysts: "Amit Daryanani (Evercore), Erik Woodring (Morgan Stanley)",
-                segments: [
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Tim Cook",
-                        role: "Chief Executive Officer",
-                        en: "Good afternoon, everyone. We are reporting September quarter revenue of $101.2 billion, up 7% from a year ago. iPhone revenue set a new September quarter record, supported by strong adoption of Apple Intelligence features and our latest Pro lineup.",
-                        zh: "大家午安。我們本季（9 月季度）營收達 1,012 億美元，較去年同期成長 7%。在 Apple Intelligence 功能與最新 Pro 系列機種強勁需求的帶動下，iPhone 營收創下歷年 9 月季度新高。"
-                    },
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Kevan Parekh",
-                        role: "Chief Financial Officer",
-                        en: "Company gross margin was 46.8%, near the high end of our guidance range. Services revenue reached an all-time high of $27.4 billion, growing 13% year-over-year across App Store, iCloud, and Apple Pay.",
-                        zh: "公司整體毛利率為 46.8%，接近財測區間的高標。服務業務營收創下 274 億美元的歷史新高，App Store、iCloud 與 Apple Pay 合計年增 13%。"
-                    },
-                    {
-                        section: "Q&A",
-                        speaker: "Erik Woodring",
-                        role: "Analyst, Morgan Stanley",
-                        en: "How are you seeing AI-driven upgrade cycles materialize across developed markets versus Greater China?",
-                        zh: "您如何看待 AI 驅動的換機潮在已開發市場與大中華區之間的表現差異？"
-                    },
-                    {
-                        section: "Q&A",
-                        speaker: "Tim Cook",
-                        role: "Chief Executive Officer",
-                        en: "Active installed base reached an all-time high across every geographic segment. We are seeing encouraging signs of shorter replacement cycles where on-device AI capabilities are fully localized.",
-                        zh: "所有地區市場的活躍裝置安裝基數均創下歷史新高。在裝置端 AI 功能完成完整本地化的市場中，我們看到了換機週期縮短的積極跡象。"
-                    }
-                ]
-            },
-            "MSFT": {
-                name: "Microsoft Corporation",
-                ticker: "MSFT",
-                quarter: "FY2027 Q1",
-                date: "2026-10-28",
-                executives: "Satya Nadella (CEO), Amy Hood (CFO)",
-                analysts: "Keith Weiss (Morgan Stanley), Mark Moerdler (Bernstein)",
-                segments: [
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Satya Nadella",
-                        role: "Chairman & CEO",
-                        en: "We delivered a strong start to fiscal 2027. Microsoft Cloud revenue surpassed $42 billion, up 22% year-over-year. Copilot seat adoption among Fortune 500 enterprises accelerated significantly as autonomous agents move from pilot to production.",
-                        zh: "我們在 2027 財年迎來了強勁的開局。Microsoft Cloud 營收突破 420 億美元，年增 22%。隨著自主型 AI 代理（Autonomous Agents）從試點走向正式上線，財星 500 大企業對 Copilot 的採用率顯著加速。"
-                    },
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Amy Hood",
-                        role: "Executive Vice President & CFO",
-                        en: "Azure and other cloud services revenue grew 33%, with AI services contributing 14 points of growth. Operating margin remained strong at 45.2% even as we continue investing in data center capacity to meet long-term AI demand.",
-                        zh: "Azure 與其他雲端服務營收成長 33%，其中 AI 服務貢獻了 14 個百分點的成長。儘管我們持續投資資料中心產能以滿足長期 AI 需求，營業利潤率仍維持在 45.2% 的強勁水準。"
-                    }
-                ]
-            },
-            "TSLA": {
-                name: "Tesla, Inc.",
-                ticker: "TSLA",
-                quarter: "2026 Q3",
-                date: "2026-10-21",
-                executives: "Elon Musk (CEO), Vaibhav Taneja (CFO)",
-                analysts: "Adam Jonas (Morgan Stanley), Dan Ives (Wedbush)",
-                segments: [
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Elon Musk",
-                        role: "Chief Executive Officer",
-                        en: "In Q3, we achieved record vehicle deliveries while continuing to reduce cost of goods sold per vehicle. Our Energy Generation and Storage division posted record gross margin, driven by Megapack deployments worldwide.",
-                        zh: "在第三季，我們創下了交車量新高，同時持續降低每輛車的銷貨成本。受惠於全球 Megapack 的部署，我們的能源發電與儲存部門創下了毛利率新高。"
-                    },
-                    {
-                        section: "Prepared Remarks",
-                        speaker: "Vaibhav Taneja",
-                        role: "Chief Financial Officer",
-                        en: "Total automotive gross margin excluding regulatory credits improved sequentially to 18.2%. Our AI training cluster expansion continues on track to support unsupervised FSD rollouts.",
-                        zh: "扣除監管積分後的整體汽車業務毛利率季增至 18.2%。我們的 AI 訓練叢集擴建進度順利，以支持無監督全自動駕駛（FSD）的推出。"
-                    }
-                ]
-            }
+    let jsonTranscripts = {};
+    let currentRecord = FALLBACK_SAMPLE;
+    let currentMode = window.innerWidth >= 1024 ? "split" : "zh";
+
+    function escapeHtml(str) {
+      return (str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTaiwanTime(isoString) {
+      if (!isoString) return "尚未更新";
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return isoString;
+      return d.toLocaleString("zh-TW", {
+        timeZone: "Asia/Taipei",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }) + " (台灣時間)";
+    }
+
+    function showBanner(message, type = "info") {
+      const el = document.getElementById("statusBanner");
+      const styles = {
+        success: "bg-emerald-50 border-emerald-200 text-emerald-800",
+        warn: "bg-amber-50 border-amber-200 text-amber-800",
+        info: "bg-sky-50 border-sky-200 text-sky-800"
+      };
+      el.className = `rounded-xl border px-4 py-3 text-sm ${styles[type] || styles.info}`;
+      el.textContent = message;
+      el.classList.remove("hidden");
+    }
+
+    function renderSchedule() {
+      const pastEl = document.getElementById("pastCallsList");
+      pastEl.innerHTML = PAST_CALLS.map((item) => {
+        const hasJson = Boolean(jsonTranscripts[item.ticker]);
+        return `
+          <button
+            type="button"
+            data-ticker="${item.ticker}"
+            class="past-call-btn w-full min-h-[56px] px-4 py-3 text-left hover:bg-slate-50 active:bg-slate-100 flex items-center justify-between gap-2 transition cursor-pointer"
+          >
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900">${item.ticker}</span>
+                <span class="text-xs text-slate-500">${item.quarter}</span>
+                ${hasJson ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-medium">已收錄</span>' : ""}
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${item.company}</p>
+            </div>
+            <span class="text-xs text-slate-400 shrink-0">${item.date}</span>
+          </button>
+        `;
+      }).join("");
+
+      pastEl.querySelectorAll(".past-call-btn").forEach((btn) => {
+        btn.addEventListener("click", () => selectTicker(btn.dataset.ticker));
+      });
+
+      const upEl = document.getElementById("upcomingCallsList");
+      upEl.innerHTML = UPCOMING_CALLS.map((item) => `
+        <div class="min-h-[56px] px-4 py-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-900">${item.ticker}</span>
+              <span class="text-xs text-slate-500">${item.quarter}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">${item.company}</p>
+          </div>
+          <span class="text-xs text-slate-500 text-right shrink-0">${item.time}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderAvailableTickers() {
+      const container = document.getElementById("availableTickersList");
+      const keys = Object.keys(jsonTranscripts).sort();
+      if (keys.length === 0) {
+        container.innerHTML = '<span class="text-xs text-slate-500">目前 data/earnings.json 尚未收錄逐字稿，請至 GitHub Actions 執行更新排程。</span>';
+        return;
+      }
+      container.innerHTML = keys.map((ticker) => {
+        const isActive = currentRecord && currentRecord.ticker === ticker;
+        const cls = isActive
+          ? "bg-slate-900 text-white border-slate-900"
+          : "bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100";
+        return `
+          <button
+            type="button"
+            data-ticker="${ticker}"
+            class="quick-ticker-btn min-h-[38px] px-3.5 rounded-lg border text-xs font-bold cursor-pointer transition ${cls}"
+          >
+            ${ticker}
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".quick-ticker-btn").forEach((btn) => {
+        btn.addEventListener("click", () => selectTicker(btn.dataset.ticker));
+      });
+    }
+
+    function applyHighlight(text, keyword) {
+      const safe = escapeHtml(text || "");
+      if (!keyword) return { html: safe, count: 0 };
+      const escapedKw = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(`(${escapedKw})`, "gi");
+      let count = 0;
+      const html = safe.replace(regex, (m) => {
+        count += 1;
+        return `<mark class="hl">${m}</mark>`;
+      });
+      return { html, count };
+    }
+
+    function renderTranscript() {
+      const kw = document.getElementById("highlightInput").value.trim();
+      const isJson = Boolean(currentRecord && currentRecord.ticker !== "DEMO" && jsonTranscripts[currentRecord.ticker]);
+
+      document.getElementById("currentTickerBadge").textContent = currentRecord.ticker || "-";
+      document.getElementById("currentSourceType").textContent = isJson ? "data/earnings.json 即時資料" : "預覽範例";
+      document.getElementById("transcriptTitle").textContent = currentRecord.title || "-";
+      document.getElementById("transcriptFetchedAt").textContent = currentRecord.fetched_at
+        ? `抓取時間：${formatTaiwanTime(currentRecord.fetched_at)}`
+        : "";
+
+      const linkEl = document.getElementById("transcriptSourceLink");
+      if (currentRecord.url) {
+        linkEl.href = currentRecord.url;
+        linkEl.classList.remove("hidden");
+      } else {
+        linkEl.classList.add("hidden");
+      }
+
+      const zhRaw = currentRecord.zh_tw_text && currentRecord.zh_tw_text.trim()
+        ? currentRecord.zh_tw_text
+        : "（此筆資料尚未包含繁體中文翻譯，請確認已啟用 deep-translator 並重新執行排程）";
+      const enRaw = currentRecord.english_text || "（無英文原文資料）";
+
+      const zhRes = applyHighlight(zhRaw, kw);
+      const enRes = applyHighlight(enRaw, kw);
+
+      document.getElementById("zhContent").innerHTML = zhRes.html;
+      document.getElementById("enContent").innerHTML = enRes.html;
+      document.getElementById("matchCount").textContent = kw ? `${zhRes.count + enRes.count} 處` : "";
+
+      applyLayoutMode();
+      renderAvailableTickers();
+    }
+
+    function applyLayoutMode() {
+      const grid = document.getElementById("transcriptGrid");
+      const zhPane = document.getElementById("zhPane");
+      const enPane = document.getElementById("enPane");
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        const active = btn.dataset.mode === currentMode;
+        btn.classList.toggle("bg-slate-900", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("border-slate-900", active);
+        btn.classList.toggle("bg-white", !active);
+        btn.classList.toggle("text-slate-700", !active);
+        btn.classList.toggle("border-slate-300", !active);
+      });
+
+      if (currentMode === "split") {
+        grid.className = "grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200";
+        zhPane.classList.remove("hidden");
+        enPane.classList.remove("hidden");
+      } else if (currentMode === "stack") {
+        grid.className = "grid grid-cols-1 divide-y divide-slate-200";
+        zhPane.classList.remove("hidden");
+        enPane.classList.remove("hidden");
+      } else if (currentMode === "zh") {
+        grid.className = "grid grid-cols-1";
+        zhPane.classList.remove("hidden");
+        enPane.classList.add("hidden");
+      } else {
+        grid.className = "grid grid-cols-1";
+        zhPane.classList.add("hidden");
+        enPane.classList.remove("hidden");
+      }
+    }
+
+    function selectTicker(rawTicker) {
+      const ticker = (rawTicker || "").trim().toUpperCase();
+      if (!ticker) return;
+      document.getElementById("tickerInput").value = ticker;
+
+      if (jsonTranscripts[ticker]) {
+        currentRecord = jsonTranscripts[ticker];
+        showBanner(`已從 data/earnings.json 載入 ${ticker} 最新逐字稿與繁體中文翻譯。`, "success");
+      } else {
+        currentRecord = {
+          ...FALLBACK_SAMPLE,
+          ticker,
+          title: `尚未在 data/earnings.json 中找到 ${ticker} 的逐字稿`
         };
+        showBanner(
+          `目前 data/earnings.json 尚未收錄 ${ticker}。請將 ${ticker} 加入 .github/workflows/update_transcripts.yml 的 TARGET_TICKERS 後重新執行排程。`,
+          "warn"
+        );
+      }
+      renderTranscript();
+    }
 
-        // 全域狀態
-        let currentTranscriptKey = "NVDA";
-        let pendingTargetTicker = "NVDA";
-        let currentLayout = "side";
-        let currentMobileTab = "both";
+    async function loadAutoUpdatedTranscripts() {
+      const badge = document.getElementById("dataSourceBadge");
+      const updatedEl = document.getElementById("lastUpdatedText");
 
-        // 初始化頁面
-        document.addEventListener("DOMContentLoaded", () => {
-            renderScheduleLists();
-            loadTranscriptData("NVDA");
-            // 手機與平板預設使用「繁體中文」頁籤，避免窄螢幕過於擁擠
-            if (window.innerWidth < 1024) {
-                setMobileTab("both");
-            }
-            lucide.createIcons();
+      try {
+        const res = await fetch(`./data/earnings.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
 
-            // 綁定上方美股代號搜尋表單
-            document.getElementById("tickerSearchForm").addEventListener("submit", (e) => {
-                e.preventDefault();
-                const input = document.getElementById("tickerInput").value.trim().toUpperCase();
-                if (!input) {
-                    showToast("請輸入美股代號（例如 AAPL, NVDA, AVGO）", "warning");
-                    return;
-                }
-                openLoginModal(input);
-            });
+        jsonTranscripts = data.transcripts || {};
+        const count = Object.keys(jsonTranscripts).length;
 
-            // 綁定登入表單
-            document.getElementById("ephemeralLoginForm").addEventListener("submit", (e) => {
-                e.preventDefault();
-                executeEphemeralLoginFlow();
-            });
-        });
+        updatedEl.textContent = `最後更新：${formatTaiwanTime(data.last_updated)}（共 ${count} 檔）`;
 
-        // 渲染雙欄電話會議時程表
-        function renderScheduleLists() {
-            const pastContainer = document.getElementById("pastMeetingsList");
-            pastContainer.innerHTML = pastMeetings.map(item => `
-                <button
-                    onclick="openLoginModal('${item.ticker}')"
-                    class="w-full text-left px-5 py-3.5 hover:bg-blue-50/70 transition-colors flex items-center justify-between gap-3 group"
-                >
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-14 text-center py-1 rounded-md bg-slate-900 group-hover:bg-blue-600 text-white font-mono text-xs font-bold shrink-0 transition-colors">
-                            ${item.ticker}
-                        </span>
-                        <div class="min-w-0">
-                            <div class="text-sm font-semibold text-slate-900 truncate group-hover:text-blue-700">${item.name}</div>
-                            <div class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
-                                <span>${item.quarter}</span>
-                                <span>•</span>
-                                <span>${item.date}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            ${item.status}
-                        </span>
-                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 group-hover:text-blue-600 transition-colors"></i>
-                    </div>
-                </button>
-            `).join("");
-
-            const upcomingContainer = document.getElementById("upcomingMeetingsList");
-            upcomingContainer.innerHTML = upcomingMeetings.map(item => `
-                <div class="px-5 py-3.5 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-14 text-center py-1 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-mono text-xs font-bold shrink-0">
-                            ${item.ticker}
-                        </span>
-                        <div class="min-w-0">
-                            <div class="text-sm font-semibold text-slate-800 truncate">${item.name}</div>
-                            <div class="text-xs text-slate-500 mt-0.5">
-                                ${item.date} (${item.timeEST} / ${item.timeTST})
-                            </div>
-                        </div>
-                    </div>
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
-                        即將召開
-                    </span>
-                </div>
-            `).join("");
-
-            lucide.createIcons();
+        if (count > 0) {
+          badge.textContent = "已連線 JSON 資料";
+          badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30";
+          const firstKey = Object.keys(jsonTranscripts)[0];
+          currentRecord = jsonTranscripts[firstKey];
+          showBanner(`已優先載入 data/earnings.json，共取得 ${count} 檔美股逐字稿。`, "success");
+        } else {
+          badge.textContent = "JSON 目前為空";
+          badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30";
+          currentRecord = FALLBACK_SAMPLE;
+          showBanner("已成功讀取 data/earnings.json，但目前尚無資料，先顯示版面預覽範例。", "info");
         }
+      } catch (err) {
+        badge.textContent = "離線 / 預覽模式";
+        badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-600/40 text-slate-200 border border-slate-500/40";
+        updatedEl.textContent = "未能讀取 data/earnings.json（若在 GitHub Pages 上，請確認檔案路徑正確）";
+        currentRecord = FALLBACK_SAMPLE;
+        showBanner("目前無法讀取 data/earnings.json，暫時顯示預覽範例。", "warn");
+      }
 
-        // 開啟 Seeking Alpha 一次性登入彈窗
-        function openLoginModal(ticker) {
-            pendingTargetTicker = ticker.toUpperCase();
-            document.getElementById("modalTargetTicker").textContent = pendingTargetTicker;
-            document.getElementById("loginFormContainer").classList.remove("hidden");
-            document.getElementById("loginProgressContainer").classList.add("hidden");
-            document.getElementById("saEmail").value = "";
-            document.getElementById("saPassword").value = "";
-            document.getElementById("loginModal").classList.remove("hidden");
-            document.getElementById("saEmail").focus();
-        }
+      renderSchedule();
+      renderTranscript();
+    }
 
-        function closeLoginModal() {
-            // 關閉時立即清空欄位
-            document.getElementById("saEmail").value = "";
-            document.getElementById("saPassword").value = "";
-            document.getElementById("loginModal").classList.add("hidden");
-        }
+    // 事件綁定
+    document.getElementById("tickerSearchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      selectTicker(document.getElementById("tickerInput").value);
+    });
 
-        function togglePasswordVisibility() {
-            const pwInput = document.getElementById("saPassword");
-            const eyeIcon = document.getElementById("pwEyeIcon");
-            if (pwInput.type === "password") {
-                pwInput.type = "text";
-                eyeIcon.setAttribute("data-lucide", "eye-off");
-            } else {
-                pwInput.type = "password";
-                eyeIcon.setAttribute("data-lucide", "eye");
-            }
-            lucide.createIcons();
-        }
+    document.getElementById("reloadJsonBtn").addEventListener("click", loadAutoUpdatedTranscripts);
+    document.getElementById("highlightInput").addEventListener("input", renderTranscript);
 
-        // 執行模擬登入 -> 抓取 -> 自動登出與銷毀帳密流程
-        async function executeEphemeralLoginFlow() {
-            const formContainer = document.getElementById("loginFormContainer");
-            const progressContainer = document.getElementById("loginProgressContainer");
-            const closeBtn = document.getElementById("closeLoginModalBtn");
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentMode = btn.dataset.mode;
+        applyLayoutMode();
+      });
+    });
 
-            formContainer.classList.add("hidden");
-            progressContainer.classList.remove("hidden");
-            closeBtn.classList.add("pointer-events-none", "opacity-40");
+    document.getElementById("copyEnBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(currentRecord.english_text || "");
+      showBanner("已複製英文原文。", "info");
+    });
 
-            const steps = ["step1", "step2", "step3", "step4"];
-            // 重置步驟樣式
-            steps.forEach(id => {
-                const el = document.getElementById(id);
-                el.className = "flex items-center gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 transition-all";
-                el.querySelector(".step-icon").innerHTML = "";
-                el.querySelector(".step-icon").className = "step-icon w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0";
-            });
+    document.getElementById("copyZhBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(currentRecord.zh_tw_text || "");
+      showBanner("已複製繁體中文翻譯。", "info");
+    });
 
-            const delay = (ms) => new Promise(res => setTimeout(res, ms));
-
-            for (let i = 0; i < steps.length; i++) {
-                const el = document.getElementById(steps[i]);
-                el.className = "flex items-center gap-3 p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 font-medium transition-all";
-                el.querySelector(".step-icon").className = "step-icon w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0";
-                el.querySelector(".step-icon").innerHTML = `<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i>`;
-                lucide.createIcons();
-
-                await delay(650);
-
-                // 在步驟 4 徹底清除帳密欄位值
-                if (i === 3) {
-                    document.getElementById("saEmail").value = "";
-                    document.getElementById("saPassword").value = "";
-                }
-
-                el.className = "flex items-center gap-3 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium transition-all";
-                el.querySelector(".step-icon").className = "step-icon w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0";
-                el.querySelector(".step-icon").innerHTML = `<i data-lucide="check" class="w-3 h-3"></i>`;
-                lucide.createIcons();
-            }
-
-            await delay(400);
-
-            // 關閉彈窗並恢復關閉按鈕
-            closeBtn.classList.remove("pointer-events-none", "opacity-40");
-            closeLoginModal();
-
-            // 載入對應公司逐字稿
-            loadTranscriptData(pendingTargetTicker);
-
-            // 顯示綠色安全橫幅
-            const banner = document.getElementById("logoutSecurityBanner");
-            document.getElementById("logoutBannerDetail").textContent =
-                `已成功擷取 ${pendingTargetTicker} 最新財報電話會議文本並自動登出 Seeking Alpha；所有輸入憑證與暫存記憶體已完全銷毀。`;
-            banner.classList.remove("hidden");
-
-            // 捲動至文本區
-            document.getElementById("transcriptSection").scrollIntoView({ behavior: "smooth", block: "start" });
-            showToast(`已抓取 ${pendingTargetTicker} 文本並自動登出`, "success");
-        }
-
-        // 載入公司逐字稿資料（若無預設範例則自動生成擬真結構）
-        function loadTranscriptData(ticker) {
-            const key = ticker.toUpperCase();
-            if (!transcriptsDB[key]) {
-                transcriptsDB[key] = {
-                    name: `${key} Corporation`,
-                    ticker: key,
-                    quarter: "FY2026 Q4",
-                    date: "2026-12-09",
-                    executives: "Chief Executive Officer, Chief Financial Officer, VP Investor Relations",
-                    analysts: "Wall Street Institutional Analysts",
-                    segments: [
-                        {
-                            section: "Prepared Remarks",
-                            speaker: "Chief Financial Officer",
-                            role: "Executive Vice President & CFO",
-                            en: `Welcome to ${key}'s quarterly earnings conference call. Total revenue exceeded consensus expectations with strong year-over-year expansion in our core business segments. Gross margin remained resilient due to disciplined operating expenses and favorable product mix.`,
-                            zh: `歡迎參加 ${key} 的季度財報電話會議。總營收優於市場共識預期，核心業務部門展現強勁的年增動能。受惠於嚴謹的營運費用控管與有利的產品組合，毛利率保持穩健。`
-                        },
-                        {
-                            section: "Prepared Remarks",
-                            speaker: "Chief Executive Officer",
-                            role: "Chief Executive Officer",
-                            en: "We continue investing strategically in AI-driven workflows and automation to unlock long-term shareholder value. Looking ahead, our guidance reflects healthy enterprise demand and a strong backlog entering the next fiscal year.",
-                            zh: "我們持續策略性地投資 AI 驅動的工作流程與自動化技術，以釋放長期股東價值。展望未來，我們的財測反映了穩健的企業需求以及進入下一財年強勁的在手訂單。"
-                        }
-                    ]
-                };
-            }
-            currentTranscriptKey = key;
-            const data = transcriptsDB[key];
-
-            document.getElementById("currentTickerBadge").textContent = data.ticker;
-            document.getElementById("currentQuarterBadge").textContent = data.quarter;
-            document.getElementById("currentDateBadge").innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${data.date}`;
-            document.getElementById("currentCompanyName").textContent = `${data.name} 財報電話會議逐字稿`;
-            document.getElementById("currentExecutives").textContent = data.executives;
-            document.getElementById("currentAnalysts").textContent = data.analysts;
-
-            document.getElementById("keywordFilterInput").value = "";
-            renderTranscript();
-            lucide.createIcons();
-        }
-
-        // 高亮關鍵字輔助函數
-        function highlightText(text, keyword) {
-            if (!keyword) return text;
-            const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const regex = new RegExp(`(${escaped})`, 'gi');
-            return text.replace(regex, '<mark class="highlight-match">$1</mark>');
-        }
-
-        // 渲染英文與繁體中文逐字稿
-        function renderTranscript() {
-            const data = transcriptsDB[currentTranscriptKey];
-            const keyword = document.getElementById("keywordFilterInput").value.trim();
-            const clearBtn = document.getElementById("clearSearchBtn");
-            clearBtn.classList.toggle("hidden", !keyword);
-
-            const filtered = data.segments.filter(seg => {
-                if (!keyword) return true;
-                const kw = keyword.toLowerCase();
-                return seg.en.toLowerCase().includes(kw) ||
-                       seg.zh.toLowerCase().includes(kw) ||
-                       seg.speaker.toLowerCase().includes(kw);
-            });
-
-            document.getElementById("enCountBadge").textContent = `${filtered.length} / ${data.segments.length} 段落`;
-
-            const enBody = document.getElementById("enTranscriptBody");
-            const zhBody = document.getElementById("zhTranscriptBody");
-
-            if (filtered.length === 0) {
-                const emptyHtml = `<div class="text-center py-12 text-slate-400 text-sm">找不到符合「${keyword}」的段落</div>`;
-                enBody.innerHTML = emptyHtml;
-                zhBody.innerHTML = emptyHtml;
-                return;
-            }
-
-            enBody.innerHTML = filtered.map(seg => `
-                <article class="space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-slate-900">${seg.speaker}</span>
-                            <span class="text-xs text-slate-400">· ${seg.role}</span>
-                        </div>
-                        <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                            ${seg.section}
-                        </span>
-                    </div>
-                    <p class="text-slate-700 leading-relaxed">${highlightText(seg.en, keyword)}</p>
-                </article>
-            `).join("");
-
-            zhBody.innerHTML = filtered.map(seg => `
-                <article class="space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-indigo-950">${seg.speaker}</span>
-                            <span class="text-xs text-slate-500">· ${seg.role}</span>
-                        </div>
-                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-100/70 text-indigo-700">
-                            ${seg.section === 'Q&A' ? '問答環節' : '管理層致詞'}
-                        </span>
-                    </div>
-                    <p class="text-slate-800 leading-relaxed">${highlightText(seg.zh, keyword)}</p>
-                </article>
-            `).join("");
-        }
-
-        function setKeyword(kw) {
-            document.getElementById("keywordFilterInput").value = kw;
-            renderTranscript();
-        }
-
-        function setLayout(mode) {
-            currentLayout = mode;
-            const grid = document.getElementById("transcriptGrid");
-            const btnSide = document.getElementById("layoutSideBySide");
-            const btnStack = document.getElementById("layoutStacked");
-
-            if (mode === "side") {
-                grid.className = "grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200";
-                btnSide.className = "px-2.5 py-1 rounded-md text-xs font-medium bg-white text-slate-900 shadow-sm flex items-center gap-1 transition-all";
-                btnStack.className = "px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1 transition-all";
-            } else {
-                grid.className = "grid grid-cols-1 divide-y divide-slate-200";
-                btnStack.className = "px-3 py-1.5 rounded-md text-xs font-medium bg-white text-slate-900 shadow-sm flex items-center gap-1.5 transition-all";
-                btnSide.className = "px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition-all";
-            }
-        }
-
-        // 手機與平板專用：繁體中文 / 英文原文 / 上下對照 切換
-        function setMobileTab(tab) {
-            currentMobileTab = tab;
-            const enPanel = document.getElementById("enPanel");
-            const zhPanel = document.getElementById("zhPanel");
-            const btnZh = document.getElementById("mobileTabZh");
-            const btnEn = document.getElementById("mobileTabEn");
-            const btnBoth = document.getElementById("mobileTabBoth");
-
-            const activeCls = "flex-1 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition-all";
-            const inactiveCls = "flex-1 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all";
-
-            btnZh.className = tab === "zh" ? activeCls : inactiveCls;
-            btnEn.className = tab === "en" ? activeCls : inactiveCls;
-            btnBoth.className = tab === "both" ? activeCls : inactiveCls;
-
-            if (tab === "zh") {
-                enPanel.className = "hidden lg:flex flex-col bg-white";
-                zhPanel.className = "flex flex-col bg-slate-50/40";
-            } else if (tab === "en") {
-                enPanel.className = "flex flex-col bg-white";
-                zhPanel.className = "hidden lg:flex flex-col bg-slate-50/40";
-            } else {
-                enPanel.className = "flex flex-col bg-white";
-                zhPanel.className = "flex flex-col bg-slate-50/40";
-            }
-        }
-
-        // 呼叫 Gemini API 即時翻譯成繁體中文
-        async function triggerAITranslation() {
-            const btn = document.getElementById("translateBtn");
-            const badge = document.getElementById("translationStatusBadge");
-            const data = transcriptsDB[currentTranscriptKey];
-
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>AI 翻譯中...</span>`;
-            badge.textContent = "即時翻譯中...";
-            lucide.createIcons();
-
-            try {
-                const combinedEn = data.segments.map((s, idx) => `[${idx}] ${s.en}`).join("\n\n");
-                const apiKey = "";
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-                const payload = {
-                    contents: [{
-                        parts: [{
-                            text: `請將以下美股財報電話會議英文逐字稿翻譯成專業、流暢的台灣繁體中文（保留 [0], [1] 等段落編號，不要增加額外說明）：\n\n${combinedEn}`
-                        }]
-                    }],
-                    systemInstruction: {
-                        parts: [{ text: "你是專業的華爾街金融與財報翻譯專家，精通繁體中文（台灣金融用語，如毛利率、財測、營收、季增、年增）。" }]
-                    }
-                };
-
-                const response = await fetch(apiUrl, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
-
-                if (response.ok) {
-                    const result = await response.json();
-                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (text) {
-                        const parts = text.split(/\[\d+\]\s*/).filter(p => p.trim() !== "");
-                        if (parts.length === data.segments.length) {
-                            data.segments.forEach((seg, idx) => {
-                                seg.zh = parts[idx].trim();
-                            });
-                        }
-                    }
-                    badge.textContent = "Gemini AI 已更新";
-                    showToast("已完成即時繁體中文 AI 翻譯", "success");
-                } else {
-                    // 若環境無 API Key，平滑回退至內建高品質譯文
-                    badge.textContent = "已呈現繁中譯文";
-                    showToast("已呈現完整繁體中文翻譯", "success");
-                }
-            } catch (err) {
-                badge.textContent = "已呈現繁中譯文";
-                showToast("已呈現完整繁體中文翻譯", "success");
-            } finally {
-                renderTranscript();
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="languages" class="w-4 h-4"></i><span>一鍵翻譯成繁體中文</span>`;
-                lucide.createIcons();
-            }
-        }
-
-        // 複製文本輔助（使用 execCommand 確保 iFrame 相容性）
-        function copyToClipboard(text, message) {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            document.body.removeChild(ta);
-            showToast(message, "success");
-        }
-
-        function copyTranscript(lang) {
-            const data = transcriptsDB[currentTranscriptKey];
-            const text = data.segments.map(s => `${s.speaker} (${s.section}):\n${lang === 'en' ? s.en : s.zh}`).join("\n\n");
-            copyToClipboard(text, lang === 'en' ? "已複製英文原文至剪貼簿" : "已複製繁體中文譯文至剪貼簿");
-        }
-
-        // Toast 訊息提示
-        function showToast(msg, type = "info") {
-            const container = document.getElementById("toastContainer");
-            const el = document.createElement("div");
-            const colorClass = type === "success"
-                ? "bg-slate-900 text-white border-emerald-500"
-                : type === "warning"
-                ? "bg-amber-600 text-white border-amber-400"
-                : "bg-slate-800 text-white border-blue-400";
-
-            el.className = `pointer-events-auto fade-in flex items-center gap-2 px-4 py-2.5 rounded-xl border-l-4 shadow-lg text-xs font-medium ${colorClass}`;
-            el.innerHTML = `<span>${msg}</span>`;
-            container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = "0";
-                el.style.transition = "opacity 0.3s ease";
-                setTimeout(() => el.remove(), 300);
-            }, 3000);
-        }
-    </script>
+    // 初始化
+    loadAutoUpdatedTranscripts();
+  </script>
 </body>
 </html>
