@@ -80,10 +80,7 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- 狀態提示橫幅 -->
-    <div id="statusBanner" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
-
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
     <!-- 已收錄的逐字稿點選 BAR -->
     <section id="availableTickersSection" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
       <div class="flex items-center justify-between gap-2 mb-3">
@@ -128,7 +125,7 @@
     <!-- 英文原文閱讀區 -->
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
       <!-- 工具列 -->
-      <div class="p-4 sm:p-5 border-b border-slate-200 space-y-4">
+      <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3.5">
         <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
           <div>
             <div class="flex flex-wrap items-center gap-2">
@@ -174,46 +171,46 @@
           </div>
         </div>
 
-        <!-- 多組模板快速切換與可展開編輯區 -->
-        <div class="space-y-2.5">
+        <!-- 多組模板快速切換與緊湊型可展開編輯區 -->
+        <div class="space-y-2">
           <div class="flex flex-col sm:flex-row sm:items-center gap-2">
             <span class="text-xs font-medium text-slate-500 shrink-0">Prompt 模板：</span>
             <div id="promptTemplateButtons" class="grid grid-cols-3 gap-2 w-full sm:w-auto sm:flex sm:flex-nowrap"></div>
           </div>
 
-          <details id="promptEditorDetails" class="group rounded-xl border border-indigo-100 bg-indigo-50/50 overflow-hidden">
-            <summary class="flex items-center justify-between gap-2 px-4 py-2.5 cursor-pointer select-none hover:bg-indigo-50 transition">
-              <div class="flex flex-wrap items-center gap-2">
-                <svg class="w-4 h-4 text-indigo-600 transition-transform group-open:rotate-90 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <details id="promptEditorDetails" class="group rounded-lg border border-indigo-200/80 bg-indigo-50/50 overflow-hidden">
+            <summary class="flex items-center justify-between gap-2 px-3 py-1.5 cursor-pointer select-none hover:bg-indigo-50 transition">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <svg class="w-3.5 h-3.5 text-indigo-600 transition-transform group-open:rotate-90 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                 </svg>
-                <span id="promptEditorTitle" class="text-xs sm:text-sm font-semibold text-indigo-900">編輯 Prompt（自動儲存）</span>
-                <span id="promptSaveStatus" class="text-[11px] px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">
+                <span id="promptEditorTitle" class="text-xs font-semibold text-indigo-900 truncate">編輯 Prompt（自動儲存）</span>
+                <span id="promptSaveStatus" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200 shrink-0">
                   預設模板
                 </span>
               </div>
-              <span class="text-xs text-indigo-600 font-medium group-open:hidden shrink-0">展開編輯</span>
-              <span class="text-xs text-indigo-600 font-medium hidden group-open:inline shrink-0">收合</span>
+              <span class="text-[11px] text-indigo-600 font-medium group-open:hidden shrink-0">展開</span>
+              <span class="text-[11px] text-indigo-600 font-medium hidden group-open:inline shrink-0">收合</span>
             </summary>
 
-            <div class="px-4 pb-4 pt-2 border-t border-indigo-100 space-y-2.5">
-              <p class="text-xs text-slate-600">
-                每一組模板都可以獨立微調並自動儲存在瀏覽器（<code class="px-1 py-0.5 rounded bg-white border border-slate-200 text-[11px]">localStorage</code>）。點擊上方紫色按鈕時，會直接套用目前選取的模板並接上股票代號、標題與逐字稿原文。
+            <div class="px-3 pb-2.5 pt-2 border-t border-indigo-100 space-y-1.5">
+              <p class="text-[11px] text-slate-500 leading-snug">
+                各模板獨立自動儲存於瀏覽器；點上方紫色按鈕會套用目前模板並附上逐字稿。
               </p>
               <textarea
                 id="customPromptInput"
-                rows="8"
-                placeholder="請輸入你想附在逐字稿前方的摘要指令..."
-                class="w-full p-3 rounded-lg border border-indigo-200 bg-white text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
+                rows="5"
+                placeholder="輸入附在逐字稿前方的摘要指令..."
+                class="w-full p-2 rounded-md border border-indigo-200 bg-white text-xs text-slate-800 leading-normal focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
               ></textarea>
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span id="promptCharCount" class="text-xs text-slate-500"></span>
+              <div class="flex items-center justify-between gap-2">
+                <span id="promptCharCount" class="text-[11px] text-slate-500"></span>
                 <button
                   id="resetPromptBtn"
                   type="button"
-                  class="min-h-[34px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
+                  class="min-h-[28px] px-2.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-medium text-slate-700 cursor-pointer shrink-0"
                 >
-                  恢復目前模板預設
+                  恢復預設
                 </button>
               </div>
             </div>
@@ -363,18 +360,6 @@
       return d.toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
     }
 
-    function showBanner(message, type = "info") {
-      const el = document.getElementById("statusBanner");
-      const styles = {
-        success: "bg-emerald-50 border-emerald-200 text-emerald-800",
-        warn: "bg-amber-50 border-amber-200 text-amber-800",
-        info: "bg-sky-50 border-sky-200 text-sky-800"
-      };
-      el.className = `rounded-xl border px-4 py-3 text-sm ${styles[type] || styles.info}`;
-      el.textContent = message;
-      el.classList.remove("hidden");
-    }
-
     function getActiveTemplateLabel() {
       const tpl = DEFAULT_PROMPT_TEMPLATES[activeTemplateKey] || DEFAULT_PROMPT_TEMPLATES.summary;
       return tpl.label;
@@ -391,9 +376,9 @@
       const badge = document.getElementById("promptSaveStatus");
       badge.textContent = text;
       if (isCustom) {
-        badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200";
+        badge.className = "text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0";
       } else {
-        badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200";
+        badge.className = "text-[10px] px-1.5 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200 shrink-0";
       }
     }
 
@@ -443,12 +428,12 @@
       const isDefault = text === DEFAULT_PROMPT_TEMPLATES[activeTemplateKey].text;
 
       textarea.value = text;
-      countEl.textContent = `目前 ${text.length.toLocaleString()} 字元`;
+      countEl.textContent = `${text.length.toLocaleString()} 字元`;
       titleEl.textContent = "編輯 Prompt（自動儲存）";
       if (!copyPromptResetTimer) {
         copyPromptLabel.textContent = `複製＋${label}`;
       }
-      updatePromptStatus(isDefault ? "預設模板" : "已自訂內容", !isDefault);
+      updatePromptStatus(isDefault ? "預設模板" : "已自訂", !isDefault);
       renderPromptTemplateButtons();
     }
 
@@ -493,29 +478,27 @@
           customTemplates[activeTemplateKey] = val;
         }
 
-        countEl.textContent = `目前 ${val.length.toLocaleString()} 字元`;
+        countEl.textContent = `${val.length.toLocaleString()} 字元`;
         const ok = saveTemplatesToStorage();
         if (ok) {
-          updatePromptStatus(isDefault ? "預設模板" : "已自動儲存", !isDefault);
+          updatePromptStatus(isDefault ? "預設模板" : "已儲存", !isDefault);
           renderPromptTemplateButtons();
           clearTimeout(saveStatusTimer);
           if (!isDefault) {
             saveStatusTimer = setTimeout(() => {
-              updatePromptStatus("已自訂內容", true);
+              updatePromptStatus("已自訂", true);
             }, 1800);
           }
         } else {
-          updatePromptStatus("瀏覽器不允許儲存", false);
+          updatePromptStatus("無法儲存", false);
         }
       });
 
       document.getElementById("resetPromptBtn").addEventListener("click", () => {
-        const label = getActiveTemplateLabel();
         delete customTemplates[activeTemplateKey];
         saveTemplatesToStorage();
         syncPromptEditorUI();
         updatePromptStatus("已恢復預設", false);
-        showBanner(`已將「${label}」模板恢復為預設內容。`, "info");
       });
 
       syncPromptEditorUI();
@@ -736,17 +719,12 @@
 
       if (jsonTranscripts[ticker]) {
         currentRecord = jsonTranscripts[ticker];
-        showBanner(`已載入 ${ticker} 英文原文逐字稿。`, "success");
       } else {
         currentRecord = {
           ...FALLBACK_SAMPLE,
           ticker,
           title: `尚未在已收錄資料中找到 ${ticker} 的逐字稿`
         };
-        showBanner(
-          `目前尚未收錄 ${ticker}。請將 ${ticker} 加入 .github/workflows/update_transcripts.yml 的 TARGET_TICKERS 後重新執行排程。`,
-          "warn"
-        );
       }
       renderTranscript();
     }
@@ -773,19 +751,16 @@
             const firstKey = Object.keys(jsonTranscripts)[0];
             currentRecord = jsonTranscripts[firstKey];
           }
-          showBanner(`已載入最新資料，共取得 ${count} 檔逐字稿與 ${jsonUpcomingCalls.length} 檔未來一週財報會議。`, "success");
         } else {
           badge.textContent = "目前無資料";
           badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30";
           currentRecord = FALLBACK_SAMPLE;
-          showBanner("已連線資料檔，但目前尚無內容，先顯示版面預覽範例。", "info");
         }
       } catch (err) {
         badge.textContent = "離線 / 預覽模式";
         badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-600/40 text-slate-200 border border-slate-500/40";
         updatedEl.textContent = "未能讀取 data/earnings.json（若在 GitHub Pages 上，請確認檔案路徑正確）";
         currentRecord = FALLBACK_SAMPLE;
-        showBanner("目前無法讀取資料檔，暫時顯示預覽範例。", "warn");
       }
 
       renderSchedule();
@@ -805,15 +780,11 @@
       const btn = document.getElementById("copyEnBtn");
       const label = document.getElementById("copyBtnLabel");
       const ok = await copyTextWithFallback(currentRecord.english_text || "");
-      if (!ok) {
-        showBanner("複製失敗，請手動選取文字複製。", "warn");
-        return;
-      }
+      if (!ok) return;
 
       btn.classList.remove("bg-sky-600", "hover:bg-sky-500", "active:bg-sky-700");
       btn.classList.add("bg-emerald-600", "hover:bg-emerald-500");
       label.textContent = "✓ 已複製原文";
-      showBanner(`已複製 ${currentRecord.ticker || ""} 完整英文原文。`, "success");
 
       clearTimeout(copyResetTimer);
       copyResetTimer = setTimeout(() => {
@@ -829,15 +800,11 @@
       const tplLabel = getActiveTemplateLabel();
       const payload = buildPromptWithTranscript(currentRecord);
       const ok = await copyTextWithFallback(payload);
-      if (!ok) {
-        showBanner("複製失敗，請手動選取文字複製。", "warn");
-        return;
-      }
+      if (!ok) return;
 
       btn.classList.remove("bg-indigo-600", "hover:bg-indigo-500", "active:bg-indigo-700");
       btn.classList.add("bg-emerald-600", "hover:bg-emerald-500");
       label.textContent = `✓ 已複製「${tplLabel}」`;
-      showBanner(`已複製 ${currentRecord.ticker || ""} 的「${tplLabel}」Prompt ＋ 英文原文，直接貼進 AI 工具即可產出分析。`, "success");
 
       clearTimeout(copyPromptResetTimer);
       copyPromptResetTimer = setTimeout(() => {
