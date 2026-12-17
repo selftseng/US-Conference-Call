@@ -1,4 +1,6 @@
+import csv
 import datetime
+import io
 import json
 import os
 import time
@@ -26,7 +28,6 @@ def get_candidate_quarters(max_back: int = 2) -> list[str]:
     current_q = (now.month - 1) // 3 + 1
 
     quarters = []
-    # 通常當季尚未結束或法說會尚未整理完，從上一季開始往前找
     y, q = year, current_q - 1
     if q == 0:
         y -= 1
@@ -39,6 +40,76 @@ def get_candidate_quarters(max_back: int = 2) -> list[str]:
             y -= 1
             q = 4
     return quarters
+
+
+def fetch_upcoming_calendar_av(days_ahead: int = 7, max_items: int = 30) -> tuple[list[dict] | None, bool]:
+    """
+    透過 Alpha Vantage EARNINGS_CALENDAR 取得未來一週即將召開的財報會議。
+    一次請求取得 3 個月 CSV 清單（欄位：symbol, name, reportDate, fiscalDateEnding, estimate, currency）。
+    回傳 (upcoming_calls 清單或 None, 是否觸發限流)。
+    """
+    url = "https://www.alphavantage.co/query"
+    params = {
+        "function": "EARNINGS_CALENDAR",
+        "horizon": "3month",
+        "apikey": API_KEY,
+    }
+
+    try:
+        resp = requests.get(url, params=params, timeout=30)
+        resp.raise_for_status()
+        text = resp.text.strip()
+    except Exception as exc:
+        print(f"[錯誤] 呼叫 EARNINGS_CALENDAR 失敗: {exc}")
+        return None, False
+
+    # 若觸發限流，Alpha Vantage 會回傳 JSON（Information / Note）而非 CSV
+    if text.startswith("{"):
+        try:
+            data = json.loads(text)
+            msg = data.get("Information") or data.get("Note") or text[:200]
+            print(f"[限流] EARNINGS_CALENDAR 回應訊息：{msg}")
+            return None, True
+        except Exception:
+            print(f"[警告] EARNINGS_CALENDAR 回傳非 CSV 格式：{text[:200]}")
+            return None, False
+
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    end_date = today + datetime.timedelta(days=days_ahead)
+    watched_set = set(TICKERS)
+
+    rows = []
+    reader = csv.DictReader(io.StringIO(text))
+    for row in reader:
+        symbol = (row.get("symbol") or "").strip().upper()
+        report_date_str = (row.get("reportDate") or "").strip()
+        if not symbol or not report_date_str:
+            continue
+
+        try:
+            report_date = datetime.date.fromisoformat(report_date_str)
+        except ValueError:
+            continue
+
+        if today <= report_date <= end_date:
+            estimate = (row.get("estimate") or "").strip()
+            currency = (row.get("currency") or "USD").strip()
+            fiscal_end = (row.get("fiscalDateEnding") or "").strip()
+            rows.append({
+                "ticker": symbol,
+                "company": (row.get("name") or symbol).strip(),
+                "report_date": report_date_str,
+                "fiscal_date_ending": fiscal_end,
+                "estimate_eps": estimate,
+                "currency": currency,
+                "is_watched": symbol in watched_set,
+            })
+
+    # 排序：自選追蹤股票優先、接著依日期由近到遠、再優先顯示有 EPS 預估值的公司
+    rows.sort(key=lambda x: (not x["is_watched"], x["report_date"], not bool(x["estimate_eps"]), x["ticker"]))
+    selected = rows[:max_items]
+    print(f"[行事曆] 篩選出未來 {days_ahead} 天內共 {len(rows)} 檔，保留前 {len(selected)} 檔寫入 JSON")
+    return selected, False
 
 
 def translate_free_zh_tw(english_text: str) -> str:
@@ -86,10 +157,7 @@ def translate_free_zh_tw(english_text: str) -> str:
 
 
 def fetch_transcript_av(ticker: str, quarter: str) -> tuple[dict | None, bool]:
-    """
-    透過 Alpha Vantage 抓取指定季度的法說會逐字稿。
-    回傳 (資料字典或 None, 是否觸發 API 限流)。
-    """
+    """透過 Alpha Vantage 抓取指定季度的法說會逐字稿"""
     url = "https://www.alphavantage.co/query"
     params = {
         "function": "EARNINGS_CALL_TRANSCRIPT",
@@ -106,7 +174,6 @@ def fetch_transcript_av(ticker: str, quarter: str) -> tuple[dict | None, bool]:
         print(f"[錯誤] 呼叫 Alpha Vantage 失敗 ({ticker} {quarter}): {exc}")
         return None, False
 
-    # 檢查是否觸發免費方案頻率或每日額度限制
     if "Information" in data or "Note" in data:
         msg = data.get("Information") or data.get("Note")
         print(f"[限流] Alpha Vantage 回應訊息：{msg}")
@@ -158,41 +225,51 @@ def main():
             existing = {}
 
     results = existing.get("transcripts", {})
-    candidate_quarters = get_candidate_quarters(max_back=2)
-    print(f"[開始] 追蹤股票：{', '.join(TICKERS)}｜嘗試季度：{', '.join(candidate_quarters)}")
+    upcoming_calls = existing.get("upcoming_calls", [])
 
+    # 1. 更新未來一週財報行事曆（僅耗費 1 次 API 請求）
+    fetched_calendar, rate_limited = fetch_upcoming_calendar_av(days_ahead=7, max_items=30)
+    if fetched_calendar is not None:
+        upcoming_calls = fetched_calendar
+    time.sleep(1.5)
+
+    # 2. 更新自選股最新逐字稿與繁中翻譯
     updated_count = 0
-    for ticker in TICKERS:
-        found = False
-        for quarter in candidate_quarters:
-            item, rate_limited = fetch_transcript_av(ticker, quarter)
-            time.sleep(1.5)  # 免費方案建議每次請求間隔至少 1 秒以上
+    if not rate_limited:
+        candidate_quarters = get_candidate_quarters(max_back=2)
+        print(f"[開始] 追蹤股票：{', '.join(TICKERS)}｜嘗試季度：{', '.join(candidate_quarters)}")
+
+        for ticker in TICKERS:
+            found = False
+            for quarter in candidate_quarters:
+                item, rate_limited = fetch_transcript_av(ticker, quarter)
+                time.sleep(1.5)
+
+                if rate_limited:
+                    print("[中斷] 已達 Alpha Vantage API 頻率或每日上限，保留已抓到的資料。")
+                    break
+
+                if item:
+                    results[ticker] = item
+                    updated_count += 1
+                    found = True
+                    print(f"[成功] 已更新 {ticker} ({quarter})")
+                    break
+            else:
+                if not found:
+                    print(f"[略過] {ticker} 在 {candidate_quarters} 皆未取得逐字稿")
+                continue
 
             if rate_limited:
-                print("[中斷] 已達 Alpha Vantage API 頻率或每日上限，保留已抓到的資料。")
                 break
-
-            if item:
-                results[ticker] = item
-                updated_count += 1
-                found = True
-                print(f"[成功] 已更新 {ticker} ({quarter})")
-                break
-        else:
-            if not found:
-                print(f"[略過] {ticker} 在 {candidate_quarters} 皆未取得逐字稿")
-            continue
-
-        # 若剛剛因限流 break，外層也一併停止避免浪費請求
-        if rate_limited:
-            break
 
     payload = {
         "last_updated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "upcoming_calls": upcoming_calls,
         "transcripts": results,
     }
     OUTPUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[完成] 已寫入 {OUTPUT_PATH}（本次更新 {updated_count} 檔）")
+    print(f"[完成] 已寫入 {OUTPUT_PATH}（未來一週會議 {len(upcoming_calls)} 檔｜本次更新逐字稿 {updated_count} 檔）")
 
 
 if __name__ == "__main__":
