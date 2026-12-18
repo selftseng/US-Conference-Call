@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-17T22:26:21.920771+00:00",
+  "last_updated": "2026-12-18T22:25:11.648235+00:00",
   "watchlist_tickers": [
     "AAPL",
     "NVDA",
@@ -17,14 +17,22 @@
     "PANW",
     "VRT"
   ],
-  "past_calls": [],
-  "upcoming_calls": [
+  "past_calls": [
     {
       "ticker": "ACN",
       "company": "ACCENTURE PUBLIC LIMITED COMPANY",
       "report_date": "2026-12-17",
       "fiscal_date_ending": "2026-11-30",
       "estimate_eps": "3.9",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "ARQQ",
+      "company": "ARQIT QUANTUM INCORPORATED",
+      "report_date": "2026-12-17",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
       "currency": "USD",
       "is_watched": false
     },
@@ -47,11 +55,47 @@
       "is_watched": false
     },
     {
+      "ticker": "BCTX",
+      "company": "BRIACELL THERAPEUTICS CORPORATION",
+      "report_date": "2026-12-17",
+      "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "BLIN",
+      "company": "BRIDGELINE DIGITAL INCORPORATED",
+      "report_date": "2026-12-17",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "BZAI",
+      "company": "BLAIZE HOLDINGS INCORPORATED",
+      "report_date": "2026-12-17",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
       "ticker": "CTAS",
       "company": "CINTAS CORPORATION",
       "report_date": "2026-12-17",
       "fiscal_date_ending": "2026-11-30",
       "estimate_eps": "1.36",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "DTSS",
+      "company": "DATASEA INTELLIGENT TECHNOLOGY LIMITED",
+      "report_date": "2026-12-17",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
       "currency": "USD",
       "is_watched": false
     },
@@ -101,11 +145,38 @@
       "is_watched": false
     },
     {
+      "ticker": "HUCK",
+      "company": "HUCKLEBERRY.AI INCORPORATED",
+      "report_date": "2026-12-17",
+      "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
       "ticker": "IA",
       "company": "INNOVATIVE SOLUTIONS AND SUPPORT INCORPORATED",
       "report_date": "2026-12-17",
       "fiscal_date_ending": "2026-09-30",
       "estimate_eps": "0.27",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "ICG",
+      "company": "INTCHAINS GROUP LIMITED",
+      "report_date": "2026-12-17",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "ITP",
+      "company": "IT TECH PACKAGING INCORPORATED",
+      "report_date": "2026-12-17",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
       "currency": "USD",
       "is_watched": false
     },
@@ -124,6 +195,24 @@
       "report_date": "2026-12-17",
       "fiscal_date_ending": "2026-11-30",
       "estimate_eps": "0.4",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "LFS",
+      "company": "LEIFRAS COMPANY LIMITED",
+      "report_date": "2026-12-17",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "MTR",
+      "company": "MESA ROYALTY TRUST",
+      "report_date": "2026-12-17",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
       "currency": "USD",
       "is_watched": false
     },
@@ -155,114 +244,6 @@
       "is_watched": false
     },
     {
-      "ticker": "QUIT",
-      "company": "ACHIEVE LIFE SCIENCES INCORPORATED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "-0.18",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "SCHL",
-      "company": "SCHOLASTIC CORPORATION",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-11-30",
-      "estimate_eps": "3.52",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "ARQQ",
-      "company": "ARQIT QUANTUM INCORPORATED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "BCTX",
-      "company": "BRIACELL THERAPEUTICS CORPORATION",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-10-31",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "BLIN",
-      "company": "BRIDGELINE DIGITAL INCORPORATED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "BZAI",
-      "company": "BLAIZE HOLDINGS INCORPORATED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "DTSS",
-      "company": "DATASEA INTELLIGENT TECHNOLOGY LIMITED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "HUCK",
-      "company": "HUCKLEBERRY.AI INCORPORATED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-10-31",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "ICG",
-      "company": "INTCHAINS GROUP LIMITED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "ITP",
-      "company": "IT TECH PACKAGING INCORPORATED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "LFS",
-      "company": "LEIFRAS COMPANY LIMITED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "MTR",
-      "company": "MESA ROYALTY TRUST",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
       "ticker": "PMCB",
       "company": "PHARMACYTE  BIOTECH INCORPORATED",
       "report_date": "2026-12-17",
@@ -281,10 +262,300 @@
       "is_watched": false
     },
     {
+      "ticker": "QUIT",
+      "company": "ACHIEVE LIFE SCIENCES INCORPORATED",
+      "report_date": "2026-12-17",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "-0.18",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "SCHL",
+      "company": "SCHOLASTIC CORPORATION",
+      "report_date": "2026-12-17",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "3.52",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
       "ticker": "SEGG",
       "company": "SPORTS ENTERTAINMENT GAMING GLOBAL CORPORATION",
       "report_date": "2026-12-17",
       "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    }
+  ],
+  "upcoming_calls": [
+    {
+      "ticker": "AREC",
+      "company": "AMERICAN RESOURCES CORPORATION",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "-0.1",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "CCL",
+      "company": "CARNIVAL CORPORATION LIMITED",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.23",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "DRI",
+      "company": "DARDEN RESTAURANTS INCORPORATED",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "2.26",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "EDSA",
+      "company": "EDESA BIOTECH INCORPORATED",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "-0.58",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "OTLK",
+      "company": "OUTLOOK THERAPEUTICS INCORPORATED",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "-0.08",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "WGO",
+      "company": "WINNEBAGO INDUSTRIES INCORPORATED",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.3",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "AAME",
+      "company": "ATLANTIC AMERICAN CORPORATION",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "BDL",
+      "company": "FLANIGAN'S ENTERPRISES INCORPORATED",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "BRN",
+      "company": "BARNWELL INDUSTRIES INCORPORATED",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "CELU",
+      "company": "CELULARITY INCORPORATED",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "ENLV",
+      "company": "ENLIVEX LIMITED",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "PVL",
+      "company": "PERMIANVILLE ROYALTY TRUST",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "SCLX",
+      "company": "SCILEX HOLDING COMPANY",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "SGRX",
+      "company": "SANGRIX INCORPORATED",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "SIDU",
+      "company": "SIDUS SPACE INCORPORATED",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "TOUR",
+      "company": "TUNIU CORPORATION",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "YCBD",
+      "company": "CBDMD INCORPORATED",
+      "report_date": "2026-12-18",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "GDEV",
+      "company": "GDEV INCORPORATED",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "1.33",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "HSCS",
+      "company": "HEARTSCIENCES INCORPORATED",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "-0.74",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "RFIL",
+      "company": "RF INDUSTRIES LIMITED",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "0.18",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "AIV",
+      "company": "APARTMENT INVESTMENT AND MANAGEMENT COMPANY",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "CBAT",
+      "company": "CBAK ENERGY TECHNOLOGY LIMITED",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "CURR",
+      "company": "CURRENC GROUP INCORPORATED",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "GDC",
+      "company": "GD CULTURE GROUP LIMITED",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "HTT",
+      "company": "HIGH TEMPLAR TECH LIMITED",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "IHT",
+      "company": "INNSUITES HOSPITALITY TRUST",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "INHD",
+      "company": "INNO HOLDINGS INCORPORATED",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "IPST",
+      "company": "IP STRATEGY HOLDINGS INCORPORATED",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "LOT",
+      "company": "LOTUS TECHNOLOGY INCORPORATED",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "NCPL",
+      "company": "NETCAPITAL INCORPORATED",
+      "report_date": "2026-12-21",
+      "fiscal_date_ending": "2026-10-31",
       "estimate_eps": "",
       "currency": "USD",
       "is_watched": false
