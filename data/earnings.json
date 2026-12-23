@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-22T22:30:56.851325+00:00",
+  "last_updated": "2026-12-23T22:30:42.443984+00:00",
   "watchlist_tickers": [
     "AAPL",
     "NVDA",
@@ -18,6 +18,87 @@
     "VRT"
   ],
   "past_calls": [
+    {
+      "ticker": "CTOR",
+      "company": "CITIUS ONCOLOGY INCORPORATED",
+      "report_date": "2026-12-22",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "CTXR",
+      "company": "CITIUS PHARMACEUTICALS INCORPORATED",
+      "report_date": "2026-12-22",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "-0.41",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "DRUG",
+      "company": "BRIGHT MINDS BIOSCIENCES INCORPORATED",
+      "report_date": "2026-12-22",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "-0.79",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "GTIM",
+      "company": "GOOD TIMES RESTAURANTS INCORPORATED",
+      "report_date": "2026-12-22",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "KBH",
+      "company": "KB HOME",
+      "report_date": "2026-12-22",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "1.19",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "LMNR",
+      "company": "LIMONEIRA COMPANY",
+      "report_date": "2026-12-22",
+      "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "0.08",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "PAYX",
+      "company": "PAYCHEX INCORPORATED",
+      "report_date": "2026-12-22",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "1.29",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "TRIB",
+      "company": "TRINITY BIOTECH PUBLIC LIMITED COMPANY",
+      "report_date": "2026-12-22",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "YYAI",
+      "company": "AIRWA INCORPORATED",
+      "report_date": "2026-12-22",
+      "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
     {
       "ticker": "AIV",
       "company": "APARTMENT INVESTMENT AND MANAGEMENT COMPANY",
@@ -296,171 +377,9 @@
       "estimate_eps": "0.3",
       "currency": "USD",
       "is_watched": false
-    },
-    {
-      "ticker": "YCBD",
-      "company": "CBDMD INCORPORATED",
-      "report_date": "2026-12-18",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "ACN",
-      "company": "ACCENTURE PUBLIC LIMITED COMPANY",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-11-30",
-      "estimate_eps": "3.9",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "ARQQ",
-      "company": "ARQIT QUANTUM INCORPORATED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "AVO",
-      "company": "MISSION PRODUCE INCORPORATED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-10-31",
-      "estimate_eps": "0.33",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "BB",
-      "company": "BLACKBERRY LIMITED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-11-30",
-      "estimate_eps": "0.04",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "BCTX",
-      "company": "BRIACELL THERAPEUTICS CORPORATION",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-10-31",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "BLIN",
-      "company": "BRIDGELINE DIGITAL INCORPORATED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "BZAI",
-      "company": "BLAIZE HOLDINGS INCORPORATED",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "CTAS",
-      "company": "CINTAS CORPORATION",
-      "report_date": "2026-12-17",
-      "fiscal_date_ending": "2026-11-30",
-      "estimate_eps": "1.36",
-      "currency": "USD",
-      "is_watched": false
     }
   ],
   "upcoming_calls": [
-    {
-      "ticker": "CTXR",
-      "company": "CITIUS PHARMACEUTICALS INCORPORATED",
-      "report_date": "2026-12-22",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "-0.41",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "DRUG",
-      "company": "BRIGHT MINDS BIOSCIENCES INCORPORATED",
-      "report_date": "2026-12-22",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "-0.79",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "KBH",
-      "company": "KB HOME",
-      "report_date": "2026-12-22",
-      "fiscal_date_ending": "2026-11-30",
-      "estimate_eps": "1.19",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "LMNR",
-      "company": "LIMONEIRA COMPANY",
-      "report_date": "2026-12-22",
-      "fiscal_date_ending": "2026-10-31",
-      "estimate_eps": "0.08",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "PAYX",
-      "company": "PAYCHEX INCORPORATED",
-      "report_date": "2026-12-22",
-      "fiscal_date_ending": "2026-11-30",
-      "estimate_eps": "1.29",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "CTOR",
-      "company": "CITIUS ONCOLOGY INCORPORATED",
-      "report_date": "2026-12-22",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "GTIM",
-      "company": "GOOD TIMES RESTAURANTS INCORPORATED",
-      "report_date": "2026-12-22",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "TRIB",
-      "company": "TRINITY BIOTECH PUBLIC LIMITED COMPANY",
-      "report_date": "2026-12-22",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "YYAI",
-      "company": "AIRWA INCORPORATED",
-      "report_date": "2026-12-22",
-      "fiscal_date_ending": "2026-10-31",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
     {
       "ticker": "ENGN",
       "company": "ENGENE THERAPEUTICS INCORPORATED",
@@ -493,6 +412,42 @@
       "company": "MARWYNN HOLDINGS INCORPORATED",
       "report_date": "2026-12-28",
       "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "TAYD",
+      "company": "TAYLOR DEVICES INCORPORATED",
+      "report_date": "2026-12-30",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.88",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "DOGZ",
+      "company": "DOGNESS (INTERNATIONAL) CORPORATION",
+      "report_date": "2026-12-30",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "NRT",
+      "company": "NORTH EUROPEAN OIL ROYALITY TRUST",
+      "report_date": "2026-12-30",
+      "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "RCON",
+      "company": "RECON TECHNOLOGY LIMITED",
+      "report_date": "2026-12-30",
+      "fiscal_date_ending": "2026-09-30",
       "estimate_eps": "",
       "currency": "USD",
       "is_watched": false
