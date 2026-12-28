@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-27T22:27:19.144496+00:00",
+  "last_updated": "2026-12-28T22:30:41.195908+00:00",
   "watchlist_tickers": [
     "AAPL",
     "NVDA",
@@ -447,6 +447,60 @@
       "ticker": "RCON",
       "company": "RECON TECHNOLOGY LIMITED",
       "report_date": "2026-12-30",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "CETX",
+      "company": "CEMTREX INCORPORATED",
+      "report_date": "2027-01-04",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "CVM",
+      "company": "CEL-SCI CORPORATION",
+      "report_date": "2027-01-04",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "DFSC",
+      "company": "DEFSEC TECHNOLOGIES INC COM",
+      "report_date": "2027-01-04",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "DJCO",
+      "company": "DAILY JOURNAL CORPORATION",
+      "report_date": "2027-01-04",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "EZGO",
+      "company": "EZGO TECHNOLOGIES LIMITED",
+      "report_date": "2027-01-04",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "IH",
+      "company": "IHUMAN INCORPORATED",
+      "report_date": "2027-01-04",
       "fiscal_date_ending": "2026-09-30",
       "estimate_eps": "",
       "currency": "USD",
