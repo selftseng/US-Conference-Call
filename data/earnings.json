@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-28T22:30:41.195908+00:00",
+  "last_updated": "2026-12-29T22:27:26.582053+00:00",
   "watchlist_tickers": [
     "AAPL",
     "NVDA",
@@ -18,6 +18,42 @@
     "VRT"
   ],
   "past_calls": [
+    {
+      "ticker": "EBF",
+      "company": "ENNIS INCORPORATED",
+      "report_date": "2026-12-28",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "ENGN",
+      "company": "ENGENE THERAPEUTICS INCORPORATED",
+      "report_date": "2026-12-28",
+      "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "-0.48",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "MSS",
+      "company": "MAISON SOLUTIONS INCORPORATED",
+      "report_date": "2026-12-28",
+      "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "MWYN",
+      "company": "MARWYNN HOLDINGS INCORPORATED",
+      "report_date": "2026-12-28",
+      "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
     {
       "ticker": "CTOR",
       "company": "CITIUS ONCOLOGY INCORPORATED",
@@ -341,81 +377,9 @@
       "estimate_eps": "",
       "currency": "USD",
       "is_watched": false
-    },
-    {
-      "ticker": "SGRX",
-      "company": "SANGRIX INCORPORATED",
-      "report_date": "2026-12-18",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "SIDU",
-      "company": "SIDUS SPACE INCORPORATED",
-      "report_date": "2026-12-18",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "TOUR",
-      "company": "TUNIU CORPORATION",
-      "report_date": "2026-12-18",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "WGO",
-      "company": "WINNEBAGO INDUSTRIES INCORPORATED",
-      "report_date": "2026-12-18",
-      "fiscal_date_ending": "2026-11-30",
-      "estimate_eps": "0.3",
-      "currency": "USD",
-      "is_watched": false
     }
   ],
   "upcoming_calls": [
-    {
-      "ticker": "ENGN",
-      "company": "ENGENE THERAPEUTICS INCORPORATED",
-      "report_date": "2026-12-28",
-      "fiscal_date_ending": "2026-10-31",
-      "estimate_eps": "-0.48",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "EBF",
-      "company": "ENNIS INCORPORATED",
-      "report_date": "2026-12-28",
-      "fiscal_date_ending": "2026-11-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "MSS",
-      "company": "MAISON SOLUTIONS INCORPORATED",
-      "report_date": "2026-12-28",
-      "fiscal_date_ending": "2026-10-31",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "MWYN",
-      "company": "MARWYNN HOLDINGS INCORPORATED",
-      "report_date": "2026-12-28",
-      "fiscal_date_ending": "2026-10-31",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
     {
       "ticker": "TAYD",
       "company": "TAYLOR DEVICES INCORPORATED",
@@ -503,6 +467,51 @@
       "report_date": "2027-01-04",
       "fiscal_date_ending": "2026-09-30",
       "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "AIR",
+      "company": "AAR CORPORATION",
+      "report_date": "2027-01-05",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "1.39",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "ANGO",
+      "company": "ANGIODYNAMICS INCORPORATED",
+      "report_date": "2027-01-05",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "-0.11",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "EPAC",
+      "company": "ENERPAC TOOL GROUP CORPORATION",
+      "report_date": "2027-01-05",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.34",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "PENG",
+      "company": "PENGUIN SOLUTIONS INCORPORATED",
+      "report_date": "2027-01-05",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.88",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "RPM",
+      "company": "RPM INTERNATIONAL INCORPORATED",
+      "report_date": "2027-01-05",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "1.26",
       "currency": "USD",
       "is_watched": false
     }
