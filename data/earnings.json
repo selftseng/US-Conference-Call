@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-29T22:27:26.582053+00:00",
+  "last_updated": "2026-12-30T22:31:46.623853+00:00",
   "watchlist_tickers": [
     "AAPL",
     "NVDA",
@@ -512,6 +512,141 @@
       "report_date": "2027-01-05",
       "fiscal_date_ending": "2026-11-30",
       "estimate_eps": "1.26",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "ACI",
+      "company": "ALBERTSONS COMPANIES INCORPORATED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.61",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "APLD",
+      "company": "APPLIED DIGITAL CORPORATION",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "-0.44",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "APOG",
+      "company": "APOGEE ENTERPRISES INCORPORATED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.81",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "AZZ",
+      "company": "AZZ INCORPORATED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "1.82",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "CAG",
+      "company": "CONAGRA BRANDS INCORPORATED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.34",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "FC",
+      "company": "FRANKLIN COVEY COMPANY",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.14",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "JEF",
+      "company": "JEFFERIES FINANCIAL GROUP INCORPORATED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.79",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "KRUS",
+      "company": "KURA SUSHI USA INCORPORATED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "-0.25",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "MSM",
+      "company": "MSC INDUSTRIAL DIRECT COMPANY INCORPORATED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "1.28",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "RELL",
+      "company": "RICHARDSON ELECTRONICS LIMITED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.15",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "RGP",
+      "company": "RESOURCES CONNECTION INCORPORATED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "-0.23",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "SAR",
+      "company": "SARATOGA INVESTMENT CORPORATION",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.5",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "STZ",
+      "company": "CONSTELLATION BRANDS INCORPORATED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "2.74",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "UNF",
+      "company": "UNIFIRST CORPORATION",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "2.28",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "WS",
+      "company": "WORTHINGTON STEEL INCORPORATED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.99",
       "currency": "USD",
       "is_watched": false
     }
