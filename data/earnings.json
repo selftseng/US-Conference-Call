@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-30T22:31:46.623853+00:00",
+  "last_updated": "2026-12-31T22:29:14.037294+00:00",
   "watchlist_tickers": [
     "AAPL",
     "NVDA",
@@ -18,6 +18,42 @@
     "VRT"
   ],
   "past_calls": [
+    {
+      "ticker": "DOGZ",
+      "company": "DOGNESS (INTERNATIONAL) CORPORATION",
+      "report_date": "2026-12-30",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "NRT",
+      "company": "NORTH EUROPEAN OIL ROYALITY TRUST",
+      "report_date": "2026-12-30",
+      "fiscal_date_ending": "2026-10-31",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "RCON",
+      "company": "RECON TECHNOLOGY LIMITED",
+      "report_date": "2026-12-30",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "TAYD",
+      "company": "TAYLOR DEVICES INCORPORATED",
+      "report_date": "2026-12-30",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "0.88",
+      "currency": "USD",
+      "is_watched": false
+    },
     {
       "ticker": "EBF",
       "company": "ENNIS INCORPORATED",
@@ -341,84 +377,12 @@
       "estimate_eps": "-0.58",
       "currency": "USD",
       "is_watched": false
-    },
-    {
-      "ticker": "ENLV",
-      "company": "ENLIVEX LIMITED",
-      "report_date": "2026-12-18",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "OTLK",
-      "company": "OUTLOOK THERAPEUTICS INCORPORATED",
-      "report_date": "2026-12-18",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "-0.08",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "PVL",
-      "company": "PERMIANVILLE ROYALTY TRUST",
-      "report_date": "2026-12-18",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "SCLX",
-      "company": "SCILEX HOLDING COMPANY",
-      "report_date": "2026-12-18",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
     }
   ],
   "upcoming_calls": [
     {
-      "ticker": "TAYD",
-      "company": "TAYLOR DEVICES INCORPORATED",
-      "report_date": "2026-12-30",
-      "fiscal_date_ending": "2026-11-30",
-      "estimate_eps": "0.88",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "DOGZ",
-      "company": "DOGNESS (INTERNATIONAL) CORPORATION",
-      "report_date": "2026-12-30",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "NRT",
-      "company": "NORTH EUROPEAN OIL ROYALITY TRUST",
-      "report_date": "2026-12-30",
-      "fiscal_date_ending": "2026-10-31",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
-      "ticker": "RCON",
-      "company": "RECON TECHNOLOGY LIMITED",
-      "report_date": "2026-12-30",
-      "fiscal_date_ending": "2026-09-30",
-      "estimate_eps": "",
-      "currency": "USD",
-      "is_watched": false
-    },
-    {
       "ticker": "CETX",
-      "company": "CEMTREX INCORPORATED",
+      "company": "CEMTREX INC",
       "report_date": "2027-01-04",
       "fiscal_date_ending": "2026-09-30",
       "estimate_eps": "",
@@ -647,6 +611,42 @@
       "report_date": "2027-01-06",
       "fiscal_date_ending": "2026-11-30",
       "estimate_eps": "0.99",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "CALM",
+      "company": "CAL-MAINE FOODS INCORPORATED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "PCYO",
+      "company": "PURE CYCLE CORPORATION",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "PSMT",
+      "company": "PRICESMART INCORPORATED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-11-30",
+      "estimate_eps": "",
+      "currency": "USD",
+      "is_watched": false
+    },
+    {
+      "ticker": "RGC",
+      "company": "REGENCELL BIOSCIENCE HOLDINGS LIMITED",
+      "report_date": "2027-01-06",
+      "fiscal_date_ending": "2026-09-30",
+      "estimate_eps": "",
       "currency": "USD",
       "is_watched": false
     }
